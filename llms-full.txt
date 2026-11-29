@@ -53,6 +53,7 @@
   - `?tab=cases`: Client consultation history, document brief exports (PDF/DOCX), and shareable link management.
   - `?tab=matters`: 8-stage advocate matter docketing (Pre-litigation, Drafting, Pleadings, Evidence, Arguments, Judgment/Decree, Execution, Appeal) with forum tracking, priority tiers, and hearing reminders.
   - `?tab=amendments`: Gazette-grounded amendment tracker with pre- and post-amendment statutory comparisons.
+  - Standalone Track in Court view (no case selection needed): 16-digit CNR validation with filing-year hint, one-click eCourts Case Status deep link, per-device saved CNRs with a tracked-cases quick-open list, and re-check reminders. The same card also anchors a dedicated section inside each case detail and matter overview; linked conversations open in a case-scoped chat panel.
 - `/trust`: Public Trust, Security & Verification Center displaying live system status, threat modeling mitigations, benchmark results, and evaluation procedures.
 - `/signin`: OAuth authentication supporting Google and GitHub via Better Auth.
 - `/shared/[id]`: Cryptographically verified read-only public consultation viewer.

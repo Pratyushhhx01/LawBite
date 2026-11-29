@@ -11,6 +11,10 @@ const items: Item[] = [
     a: "LawBite has knowledge of 157+ Indian bare acts including the IPC, BNS, CrPC, BNSS, Constitution, Indian Contract Act, Evidence Act, and many more. It retrieves information at the section and article level for precise legal references.",
   },
   {
+    q: "Can I track my live court case on LawBite?",
+    a: "Yes — open Cases and pick Track in Court, then enter the 16-digit CNR from any order sheet. LawBite validates it and takes you straight to the official eCourts search for that case, and you can save the CNR with a reminder to re-check it later. It does not scrape court portals: you complete the search on eCourts itself.",
+  },
+  {
     q: "Is LawBite a replacement for a lawyer?",
     a: "No. LawBite is a research and analysis tool — it helps you understand legal provisions, explore your options, and prepare better questions for your lawyer. It does not provide legal advice or represent you in any proceeding.",
   },

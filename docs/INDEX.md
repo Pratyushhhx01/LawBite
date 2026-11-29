@@ -14,6 +14,7 @@ Welcome to the LawBite engineering and legal-tech documentation hub. This index 
   - [ADR-003: Serverless Neon PostgreSQL with Kysely Type-Safe Query Builder](decisions/ADR-003-serverless-neon-kysely-database.md)
   - [ADR-004: Statutory Transition Engine for New Indian Criminal Laws](decisions/ADR-004-statutory-transition-ipc-bns-engine.md)
   - [ADR-005: Multi-Tenant Data Isolation and Defense-in-Depth Security](decisions/ADR-005-multi-tenant-isolation-and-security.md)
+- [ADR-006: Guided CNR Tracking Without Scraping Court Portals](decisions/ADR-006-guided-cnr-tracking-without-scraping.md)
 
 ---
 

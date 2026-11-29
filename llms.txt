@@ -12,6 +12,7 @@ LawBite addresses the fundamental challenge of generative AI in Indian legal tec
 4. **Contract Risk Analyzer & Redline Diff:** Automated clause auditing under Indian Contract Act 1872 (§§23, 27, 28, 73, 74) and side-by-side contract revision comparison.
 5. **Unified Case Tracker Suite (`/cases`):** Three-in-one litigation workspace integrating Client Consultations (`?tab=cases`), 8-Stage Legal Matter Docketing (`?tab=matters`), and Official Gazette Amendment Tracking (`?tab=amendments`).
 6. **Adaptive AI Lawyer Intake:** Step-by-step case interrogation asking relevant questions one at a time before synthesizing legal opinions.
+7. **Track in Court (CNR):** Guided live-case tracking — local 16-digit CNR validation with filing-year hint, one-click eCourts Case Status deep link (no portal scraping), per-case/per-matter saved CNRs persisted per device, and re-check reminders via the reminders system. Standalone view needs no open case; inside a case or matter the same card anchors a dedicated section, and linked conversations open in a case-scoped chat panel.
 
 ## Verified Empirical Evidence (November 2026)
 - **Automated Test Suite:** 728 passing automated tests (37 test suites, 0 failures) verified in CI (`npm run test`).

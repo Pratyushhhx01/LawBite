@@ -48,11 +48,14 @@ Three concrete failures the project targets:
 | Share links (immutable snapshot, `noindex`) | Shipped | `/shared/<uuid>` |
 | PDF / DOCX export | Shipped | Client-side generation |
 | Case folders + document upload (S3) | Shipped | 10 MB cap |
-| Hearing reminders + iCal export | Shipped | |
+| Hearing reminders | Shipped | In-app bell + deadline list with re-check scheduling (the earlier `.ics` export was removed to keep the surface minimal) |
+| Track in Court (CNR lookup + reminders) | Shipped | 16-digit CNR validation, filing-year hint, one-click eCourts deep link, per-case/per-matter saved CNRs, reminder-backed re-checks; no scraping (see ADR-006) | |
 | Unified Case Tracker Suite (`/cases`) | Shipped | 3 sub-workspaces (Cases, Matters, Amendments) with instant tab switching |
 | Legal Matter Management (`/cases?tab=matters`) | Shipped | 8-stage litigation tracking, forum docketing, hearing dates, dark UX |
 | Statutory Amendment Tracker (`/cases?tab=amendments`) | Shipped | Split-pane Gazette diffs, enforcement dates, India Code citations |
 | Context-preserving modal navigation | Shipped | Back arrow in trackers routes to `/chat?modal=cases` to reopen case selection |
+| Case-scoped chat panel | Shipped | Opening a linked conversation shows only that case's chats; mode switching stays folder-scoped via the message-box `+` menu |
+| Authenticated chat, no guest mode | Shipped | Anonymous `/api/chat` calls get 401; `/chat` redirects to `/signin?next=…` preserving the deep link |
 | Document review of an uploaded PDF/DOCX | Shipped | 10 MB server cap, 8k chars extracted |
 | Admin dashboard | Shipped | Gated by `ADMIN_EMAILS` |
 | Billing / "Plus plan" | **Not built** | See §13 |
@@ -184,7 +187,8 @@ database or S3.
 
 ## 10. Security and privacy
 
-- **Auth:** Better Auth 1.7.14, Google + GitHub OAuth. Sessions server-validated.
+- **Auth:** Better Auth 1.7.14, Google + GitHub OAuth (sign-in page offers exactly those two; no email/password UI). Sessions server-validated.
+- **Login enforcement:** anonymous `/api/chat` POSTs are rejected with 401 (no guest quota); unauthenticated `/chat` visits 307-redirect to `/signin?next=<original-path>` so post-login return lands back in context.
 - **Headers:** HSTS (2 y, preload), `X-Frame-Options: DENY`, `nosniff`, referrer policy,
   Permissions-Policy, COOP same-origin, CSP with `frame-ancestors 'none'`.
   *Known gap:* CSP still allows `unsafe-inline` / `unsafe-eval` (Next.js constraint).
@@ -272,6 +276,8 @@ Be the first to say these. It reads as rigour, not as a confession.
 - `ChatApp.tsx` is ~9,700 lines — the clearest refactor debt in the repo.
 - No billing, no team accounts, no audit log for professional use.
 - Single jurisdiction (India), English only.
+- Track in Court does not auto-fetch case status (eCourts has no public API and gates search behind a CAPTCHA); saved CNRs live in per-device `localStorage`, so they don't roam across devices and vanish with cleared site data.
+- Re-check reminders nudge the user to look the case up again — they are not pushed live status updates.
 
 ---
 
@@ -493,6 +499,18 @@ either building it or removing the claim.
 Use it for first-pass orientation and section discovery, then read the section it cites.
 Treat unverified citations as leads, not conclusions.
 
+**Q: How does Track in Court work if there's no court API?**
+It doesn't pretend to integrate — it validates the CNR format locally, links straight to
+the official eCourts search (where the user clears the CAPTCHA), saves the CNR per matter,
+and sets re-check reminders. Scraping eCourts would be fragile, blockable, and a terms-of-use
+problem; this design is documented in ADR-006.
+
+**Q: Why did you remove guest access to chat?**
+An unauthenticated chat meant unscoped history, no tenant isolation to enforce, and a
+second code path (guest rate limits, guest identities) through the most sensitive route.
+Requiring sign-in collapses that to one authenticated path: 401 on the API, redirect with
+deep-link preservation on the page.
+
 ## I. Hostile / trap questions
 
 **Q: "So it's a wrapper around an API?"**
@@ -539,9 +557,12 @@ eval:legal`, and `/api/health` on the live deployment.
    trust) → show the structured, longer contract.
 5. **Deliberate failure** — ask something outside the corpus and show the citation marked
    `act_not_resolved`. *"This is the part I'd demo to a sceptic."*
-6. **Document Drafter** — generate a legal notice, then export to PDF.
-7. **Share link** — share the conversation, show the immutable snapshot.
-8. **Close** — "mapped 145 acts, grounded deeply in six, verifies every citation, and says
+6. **Track in Court** — enter any 16-digit CNR, show the format validation and the
+   one-click eCourts handoff, save it, and set a re-check reminder. *"No scraping, no
+   vendor — the honest version of court integration."*
+7. **Document Drafter** — generate a legal notice, then export to PDF.
+8. **Share link** — share the conversation, show the immutable snapshot.
+9. **Close** — "mapped 145 acts, grounded deeply in six, verifies every citation, and says
    so when it can't."
 
 Have a tab open on `/api/health` and on `docs/evidence.md` in case he asks for proof.

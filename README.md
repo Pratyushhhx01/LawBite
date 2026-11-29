@@ -42,7 +42,7 @@
 
 1. [Executive Summary](#-executive-summary)
 2. [The Indian Legal Tech Challenge](#-the-indian-legal-tech-challenge)
-3. [Core Capabilities & Features (18 Feature Modules)](#-core-capabilities--features)
+3. [Core Capabilities & Features (19 Feature Modules)](#-core-capabilities--features)
 4. [System Architecture](#-system-architecture)
 5. [AI Inference & Diffusion LLM Architecture](#-ai-inference--diffusion-llm-architecture)
 6. [Deterministic Verification & Anti-Hallucination Engine](#-deterministic-verification--anti-hallucination-engine)
@@ -83,7 +83,7 @@ Indian legal research and advisory present unique technical and domain hurdles:
 
 ## 🚀 Core Capabilities & Features
 
-LawBite delivers 18 integrated feature modules designed for advocates, corporate legal counsel, law students, and litigants:
+LawBite delivers 19 integrated feature modules designed for advocates, corporate legal counsel, law students, and litigants:
 
 | Module | Purpose | Status |
 | :--- | :--- | :---: |
@@ -105,6 +105,7 @@ LawBite delivers 18 integrated feature modules designed for advocates, corporate
 | **16. Live Legal Web Search** | Tavily search integration targeting official gazettes, Supreme Court portal, and Indian Kanoon for real-time updates | ✅ Production |
 | **17. Indian Legal Calculators** | Limitation Act 1963 deadline calculator, commercial interest calculators, and stamp duty schedule estimators | ✅ Production |
 | **18. Read-Only Consultation Sharing** | Secure snapshot URLs (`/shared/<id>`) allowing recipients to review and idempotently clone consultations | ✅ Production |
+| **19. Track in Court (CNR)** | Guided live-case tracking: 16-digit CNR validation, one-click eCourts deep links, per-matter saved CNRs, and re-check reminders — no court-portal scraping | ✅ Production |
 
 ### 🗂️ Unified Case Tracker Suite (`/cases`)
 
@@ -133,6 +134,11 @@ LawBite centralizes litigation operations into a unified, high-performance works
 #### 4. Context-Preserving Modal Navigation
 - **How it works:** When navigating within Cases, Matters, or Amendments, clicking the left-pointing back arrow directs the advocate to `/chat?modal=cases`.
 - **Advocate Experience:** Instead of being dropped onto an uninitialized, empty chat page, the AI Lawyer case-selection modal automatically opens, allowing seamless switching between ongoing cases or launching a new client inquiry.
+
+#### 5. Track in Court (`/cases` standalone view, case detail & matter overview)
+- **How it works:** A litigant or citizen enters the 16-digit CNR from any order sheet or vakalatnama. LawBite validates the format locally, derives a filing-year sanity hint, and opens the official eCourts Case Status portal in one click — where the user completes the CAPTCHA-protected search themselves. The CNR can be saved per case/matter (per-device, no new database column) with a one-tap re-check reminder wired into the existing reminders system.
+- **Why guided instead of automatic:** eCourts publishes no public API and its search sits behind a CAPTCHA; scraping would be fragile, blockable, and non-compliant for a verifiability-first product (see `docs/decisions/ADR-006-guided-cnr-tracking-without-scraping.md`). Paid aggregator APIs were deferred pending coverage, freshness, and licensing review — the link list is data-driven so a server-backed fetch can slot in later without touching callers.
+- **Linked-conversation case chat:** Clicking any linked conversation in a case or matter opens that exact chat in a case-scoped view whose left panel lists *only that case's* saved chats; AI-mode switching stays case-scoped and happens exclusively through the message-box `+` menu, so research never leaks across matters.
 
 ---
 

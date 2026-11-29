@@ -54,3 +54,22 @@ This document catalogues the verified technical and legal limitations of the cur
 
 ### 4.2 Bar Council of India (BCI) Compliance
 - In accordance with Rule 36, Section IV, Chapter II, Part VI of the Bar Council of India Rules (restricting commercial advertising and solicitation by advocates), LawBite operates strictly as an objective software platform and technology tool. It does not solicit clients, recommend individual advocates, or share fees with legal professionals.
+
+---
+
+## 5. Track in Court (CNR) Boundaries
+
+### 5.1 No Live Court-Data Integration
+- **Limitation:** LawBite does not auto-fetch case status, next hearing dates, or orders. eCourts/NJDG publish no official public API and gate interactive search behind a CAPTCHA; the product performs no scraping.
+- **Impact:** Tracking requires one manual step on the official portal per check. Status shown anywhere in LawBite is user-entered, never a live court feed.
+- **Mitigation:** One-click deep links take the user straight to eCourts Case Status with the CNR validated up front, and re-check reminders prompt timely follow-ups. See `docs/decisions/ADR-006`.
+
+### 5.2 Per-Device CNR Storage
+- **Limitation:** Saved CNRs live in browser `localStorage`, not in the database. They do not roam across devices and disappear with cleared site data; they are also invisible to co-counsel sharing the same matter.
+- **Impact:** A CNR saved on a phone will not appear on the user's desktop.
+- **Mitigation:** Deliberate minimalism for a device-local preference — no schema change, no extra identifiers on the server. Migration to server-side storage is a small additive step if cross-device sync is demanded.
+
+### 5.3 Single-Portal Coverage
+- **Limitation:** The only outbound lookup is eCourts (district/taluka courts). Supreme Court, tribunal, and High Court portals with separate case-number schemes are not deep-linked.
+- **Impact:** Apex-court and tribunal matters cannot be tracked through the card.
+- **Mitigation:** Documented as a scoped v1; the portal list (`COURT_STATUS_LINKS` in `lib/cnr.ts`) is data-driven so additional portals slot in without touching callers.
