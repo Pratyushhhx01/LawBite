@@ -871,30 +871,55 @@ export default function CasesApp({
           </div>
         </header>
         {!selectedId && !showCreate && !editMode ? (
-          <div className="flex flex-1 items-center justify-center">
-            <div className="text-center">
-              <div className="mx-auto mb-5 flex h-20 w-20 items-center justify-center rounded-3xl border border-white/10 bg-gradient-to-br from-white/[0.04] to-white/[0.01]">
-                <svg
-                  className="h-10 w-10 text-white/15"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="1.2"
-                  viewBox="0 0 24 24"
-                >
-                  <path
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    d="M12 6.042A8.967 8.967 0 0 0 6 3.75c-1.052 0-2.062.18-3 .512v14.25A8.987 8.987 0 0 1 6 18c2.305 0 4.408.867 6 2.292m0-14.25a8.966 8.966 0 0 1 6-2.292c1.052 0 2.062.18 3 .512v14.25A8.987 8.987 0 0 0 18 18a8.967 8.967 0 0 0-6 2.292m0-14.25v14.25"
-                  />
-                </svg>
-              </div>
-              <h2 className="text-xl font-semibold text-white/70">
-                Cases
-              </h2>
-              <p className="mt-2 max-w-md text-sm text-white/40">
-                Select a case from the sidebar or click &quot;New Case&quot; to begin tracking
+          <div className="min-h-0 flex-1 overflow-y-auto p-4 sm:p-6">
+            <div className="mx-auto max-w-3xl">
+              <p className="text-xs font-medium uppercase tracking-[0.3em] text-white/40">
+                / Track in Court
               </p>
-              <div className="mt-6 flex flex-col gap-2.5 sm:flex-row sm:justify-center">
+              <h2 className="mt-3 text-xl font-semibold tracking-tight text-white sm:text-2xl">
+                Track any case by CNR
+              </h2>
+              <p className="mt-2 max-w-xl text-sm leading-relaxed text-white/55">
+                Look up a case&apos;s live status on the official portals with
+                just its 16-digit CNR — no need to open a case first. Save the
+                CNR to get re-check reminders.
+              </p>
+              <div className="mt-6">
+                <CourtTrackerCard
+                  key="standalone-tracker"
+                  onSavedCnr={() => setCnrRefresh((v) => v + 1)}
+                />
+              </div>
+              {trackedCases.length > 0 && (
+                <div className="mt-6">
+                  <h3 className="mb-3 text-sm font-semibold text-white/60">
+                    Cases you track ({trackedCases.length})
+                  </h3>
+                  <div className="space-y-2">
+                    {trackedCases.map((c) => (
+                      <button
+                        key={c.id}
+                        type="button"
+                        onClick={() => selectCase(c.id)}
+                        className="flex w-full items-center gap-3 rounded-xl border border-white/10 bg-white/[0.03] px-4 py-3 text-left transition-colors hover:bg-white/[0.06]"
+                      >
+                        <div className="min-w-0 flex-1">
+                          <div className="truncate text-sm font-medium text-white">
+                            {c.name}
+                          </div>
+                          <div className="mt-0.5 truncate font-mono text-[11px] tracking-wider text-white/40">
+                            {savedCnrs[c.id]}
+                          </div>
+                        </div>
+                        <span className="shrink-0 text-xs font-medium text-amber-400">
+                          Open →
+                        </span>
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              )}
+              <div className="mt-8 flex flex-col gap-2.5 sm:flex-row sm:items-center">
                 <button
                   type="button"
                   onClick={() => startEdit()}
@@ -911,6 +936,9 @@ export default function CasesApp({
                 >
                   AI Chat →
                 </Link>
+                <p className="text-xs text-white/30 sm:ml-2">
+                  or pick a case from the sidebar to open it
+                </p>
               </div>
             </div>
           </div>
@@ -1401,63 +1429,12 @@ export default function CasesApp({
               </div>
             </div>
           </div>
-        ) : selectedId ? (
+        ) : (
           <div className="flex flex-1 flex-col items-center justify-center gap-3 p-6 text-center">
             <p className="text-sm text-white/50">Case not found.</p>
             <p className="text-xs text-white/30">
               It may have been deleted or you may no longer have access.
             </p>
-          </div>
-        ) : (
-          <div className="min-h-0 flex-1 overflow-y-auto p-4 sm:p-6">
-            <div className="mx-auto max-w-3xl">
-              <p className="text-xs font-medium uppercase tracking-[0.3em] text-white/40">
-                / Track in Court
-              </p>
-              <h2 className="mt-3 text-xl font-semibold tracking-tight text-white sm:text-2xl">
-                Track any case by CNR
-              </h2>
-              <p className="mt-2 max-w-xl text-sm leading-relaxed text-white/55">
-                Look up a live case on the official court portals with just
-                its 16-digit CNR — no need to open a case first. Save the CNR
-                to get re-check reminders.
-              </p>
-              <div className="mt-6">
-                <CourtTrackerCard
-                  key="standalone-tracker"
-                  onSavedCnr={() => setCnrRefresh((v) => v + 1)}
-                />
-              </div>
-              {trackedCases.length > 0 && (
-                <div className="mt-6">
-                  <h3 className="mb-3 text-sm font-semibold text-white/60">
-                    Cases you track ({trackedCases.length})
-                  </h3>
-                  <div className="space-y-2">
-                    {trackedCases.map((c) => (
-                      <button
-                        key={c.id}
-                        type="button"
-                        onClick={() => selectCase(c.id)}
-                        className="flex w-full items-center gap-3 rounded-xl border border-white/10 bg-white/[0.03] px-4 py-3 text-left transition-colors hover:bg-white/[0.06]"
-                      >
-                        <div className="min-w-0 flex-1">
-                          <div className="truncate text-sm font-medium text-white">
-                            {c.name}
-                          </div>
-                          <div className="mt-0.5 truncate font-mono text-[11px] tracking-wider text-white/40">
-                            {savedCnrs[c.id]}
-                          </div>
-                        </div>
-                        <span className="shrink-0 text-xs font-medium text-amber-400">
-                          Open →
-                        </span>
-                      </button>
-                    ))}
-                  </div>
-                </div>
-              )}
-            </div>
           </div>
         )}
       </main>
