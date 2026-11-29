@@ -1339,6 +1339,7 @@ export default function CasesApp({
               </div>
               <div className="mt-6">
                 <CourtTrackerCard
+                  key={detail.id}
                   matterId={detail.id}
                   matterName={detail.name}
                 />

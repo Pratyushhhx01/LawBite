@@ -1229,6 +1229,7 @@ export default function MattersApp({
                     </div>
                   )}
                   <CourtTrackerCard
+                    key={workspace.matter.id}
                     matterId={workspace.matter.id}
                     matterName={workspace.matter.name}
                   />

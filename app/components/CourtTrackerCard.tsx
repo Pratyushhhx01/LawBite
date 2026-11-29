@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import Link from "next/link";
 import {
   COURT_STATUS_LINKS,
@@ -27,16 +27,16 @@ export default function CourtTrackerCard({
   matterName,
 }: CourtTrackerCardProps) {
   const [draft, setDraft] = useState("");
-  const [savedCnr, setSavedCnr] = useState<string | null>(null);
+  // Read once per mount (remounted per matter via `key` at call sites), so
+  // no effect-to-state sync is needed.
+  const [savedCnr, setSavedCnr] = useState<string | null>(() =>
+    getSavedCnr(matterId),
+  );
   const [editing, setEditing] = useState(false);
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
   const [reminderDays, setReminderDays] = useState(7);
   const [savingReminder, setSavingReminder] = useState(false);
-
-  useEffect(() => {
-    setSavedCnr(getSavedCnr(matterId));
-  }, [matterId]);
 
   const filingYear = savedCnr && !editing ? filingYearFromCnr(savedCnr) : null;
 
