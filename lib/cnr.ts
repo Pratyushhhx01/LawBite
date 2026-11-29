@@ -41,7 +41,7 @@ export interface CourtStatusLink {
   description: string;
 }
 
-/** Official portals for looking up a case by CNR / party name. */
+/** Official portal for looking up a case by CNR / party name. */
 export const COURT_STATUS_LINKS: CourtStatusLink[] = [
   {
     id: "ecourts",
@@ -49,18 +49,6 @@ export const COURT_STATUS_LINKS: CourtStatusLink[] = [
     href: "https://ecourts.gov.in",
     description:
       "District & taluka courts — search by CNR, case no. or party name.",
-  },
-  {
-    id: "njdg",
-    label: "National Judicial Data Grid",
-    href: "https://njdg.ecourts.gov.in",
-    description: "Pendency snapshot across courts by CNR or party name.",
-  },
-  {
-    id: "sci",
-    label: "Supreme Court of India",
-    href: "https://main.sci.gov.in",
-    description: "Apex court matters — open Case Status on the portal.",
   },
 ];
 

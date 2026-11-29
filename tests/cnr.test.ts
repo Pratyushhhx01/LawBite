@@ -25,11 +25,10 @@ describe("CNR helpers", () => {
     expect(filingYearFromCnr("MHPU01001234ABCD")).toBeNull();
   });
 
-  it("links only to official court portals", () => {
+  it("links only to the official eCourts portal", () => {
+    expect(COURT_STATUS_LINKS).toHaveLength(1);
     const hrefs = COURT_STATUS_LINKS.map((l) => l.href);
     expect(hrefs).toContain("https://ecourts.gov.in");
-    expect(hrefs).toContain("https://njdg.ecourts.gov.in");
-    expect(hrefs).toContain("https://main.sci.gov.in");
     for (const href of hrefs) {
       expect(href.startsWith("https://")).toBe(true);
     }
