@@ -2,6 +2,7 @@
 
 import { useState, useEffect, useRef } from "react";
 import Link from "next/link";
+import CourtTrackerCard from "@/app/components/CourtTrackerCard";
 import MattersApp from "@/app/matters/_components/MattersApp";
 import AmendmentTrackerApp from "@/app/amendments/_components/AmendmentTrackerApp";
 import type { LegalMatter, MatterWorkspace } from "@/lib/matter-types";
@@ -1335,6 +1336,12 @@ export default function CasesApp({
                     ))}
                   </div>
                 )}
+              </div>
+              <div className="mt-6">
+                <CourtTrackerCard
+                  matterId={detail.id}
+                  matterName={detail.name}
+                />
               </div>
             </div>
           </div>

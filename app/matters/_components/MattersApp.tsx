@@ -2,6 +2,7 @@
 
 import { useState, useEffect, useRef, useMemo, useCallback } from "react";
 import Link from "next/link";
+import CourtTrackerCard from "@/app/components/CourtTrackerCard";
 import type {
   LegalMatter,
   MatterDocument,
@@ -1227,6 +1228,10 @@ export default function MattersApp({
                       </div>
                     </div>
                   )}
+                  <CourtTrackerCard
+                    matterId={workspace.matter.id}
+                    matterName={workspace.matter.name}
+                  />
                 </div>
               )}
 
