@@ -199,7 +199,9 @@ export default function Footer() {
                 Legal
               </h4>
               <ul className="mt-5 space-y-3 text-sm">
-                {legalPages.map((page) => (
+                {legalPages
+                  .filter((page) => page.slug !== "refund")
+                  .map((page) => (
                   <li key={page.slug}>
                     <Link
                       href={page.href}
@@ -235,12 +237,6 @@ export default function Footer() {
           <div className="flex items-center gap-4 text-xs text-white/50">
             <Link href="/trust" className="text-emerald-400/90 transition-colors hover:text-emerald-300">
               Trust Center
-            </Link>
-            <Link href="/amendments?view=info" className="transition-colors hover:text-white">
-              Amendments
-            </Link>
-            <Link href="/matters?view=info" className="transition-colors hover:text-white">
-              Matters
             </Link>
             <a
               href="https://github.com/Pratyushhhx01/LawBite"
