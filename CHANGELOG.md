@@ -13,7 +13,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Track in Court (CNR):** guided live-case tracking across the Cases workspace — a standalone view (no open case needed), a dedicated section in every case detail, and the same card in each matter overview. Validates the 16-digit CNR locally with a filing-year hint, deep-links to eCourts Case Status (no portal scraping, see `docs/decisions/ADR-006`), persists saved CNRs per device, lists tracked cases with one-tap open, and schedules re-check reminders via the reminders API (`tests/cnr.test.ts`).
 - **Case-scoped chat panel:** opening a linked conversation from a case or matter now loads that exact chat in a case-scoped view whose side panel lists only that case's saved chats; AI-mode switching stays folder-scoped and happens exclusively through the message-box `+` menu, with the address bar kept in sync (`/chat?caseId=…&conversation=…`) for refresh-safe deep links.
 - **Click-to-open saved reports:** matter workspace reports now open in place in their native detail tab (risk analysis, comparison, or courtroom brief) instead of rendering as static cards (`tests/saved-reports-open.test.ts`).
-- **Landing FAQ:** new "Can I track my live court case?" entry pointing visitors at Track in Court.
 
 ### Changed
 - **Authenticated chat, no guest mode:** unauthenticated `/api/chat` calls are rejected with 401 (guest quota removed); `/chat` redirects to `/signin?next=…` preserving the deep link. Sign-in offers Google and GitHub only — the email sign-in form was removed.
