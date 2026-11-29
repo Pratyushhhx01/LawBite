@@ -2,7 +2,6 @@
 
 import { useState, useEffect } from "react";
 import Link from "next/link";
-import { buildIcsCalendar, downloadIcs } from "@/lib/ics";
 
 interface Reminder {
   id: string;
@@ -151,28 +150,6 @@ export default function RemindersApp() {
             <h1 className="text-lg font-semibold">Deadline Reminder</h1>
           </div>
           <div className="flex items-center gap-2">
-            {reminders.length > 0 && (
-              <button
-                type="button"
-                onClick={() => {
-                  const events = reminders
-                    .filter((r) => !r.completed)
-                    .map((r, i) => ({
-                      uid: r.id || `reminder-${i}`,
-                      summary: r.title,
-                      description: `Reminder type: ${r.type}`,
-                      start: new Date(r.deadlineAt),
-                    }));
-                  downloadIcs(
-                    "lawbite-reminders.ics",
-                    buildIcsCalendar(events),
-                  );
-                }}
-                className="rounded-full border border-white/15 px-4 py-2 text-sm font-medium text-white/70 transition-colors hover:border-white/30 hover:text-white"
-              >
-                Export calendar (.ics)
-              </button>
-            )}
             <button
               type="button"
               onClick={() => setShowForm(!showForm)}
