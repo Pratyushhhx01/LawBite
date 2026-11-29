@@ -3,6 +3,7 @@
 import { useState, useEffect, useRef } from "react";
 import Link from "next/link";
 import CourtTrackerCard from "@/app/components/CourtTrackerCard";
+import { listSavedCnrs } from "@/lib/cnr";
 import MattersApp from "@/app/matters/_components/MattersApp";
 import AmendmentTrackerApp from "@/app/amendments/_components/AmendmentTrackerApp";
 import type { LegalMatter, MatterWorkspace } from "@/lib/matter-types";
@@ -136,6 +137,11 @@ export default function CasesApp({
   >([]);
   const [deleteConfirmId, setDeleteConfirmId] = useState<string | null>(null);
   const [deleteConfirmName, setDeleteConfirmName] = useState("");
+  // Bumped whenever a CNR is saved/removed so the Track view below
+  // re-reads localStorage on re-render.
+  const [, setCnrRefresh] = useState(0);
+  const savedCnrs = listSavedCnrs();
+  const trackedCases = cases.filter((c) => savedCnrs[c.id]);
   const fileInputRef = useRef<HTMLInputElement>(null);
   const formFileInputRef = useRef<HTMLInputElement>(null);
   const casesRef = useRef<CaseFolder[]>(cases);
@@ -690,6 +696,43 @@ export default function CasesApp({
               }`}
             >
               New Case
+            </span>
+          </button>
+          <button
+            onClick={() => {
+              setSelectedId(null);
+              setDetail(null);
+              setDetailLoading(false);
+              setSidebarOpen(false);
+            }}
+            title="Track in Court"
+            className={`group mt-2 flex items-center justify-center rounded-xl border transition-all duration-200 active:scale-[0.98] ${
+              selectedId === null
+                ? "border-amber-400/40 bg-amber-400/10 text-amber-300"
+                : "border-white/10 bg-white/[0.03] text-white/60 hover:border-white/20 hover:text-white"
+            } ${
+              sidebarOpen
+                ? "w-full gap-2 px-4 py-2.5 text-xs font-semibold"
+                : "h-10 w-10 mx-auto"
+            }`}
+          >
+            <svg
+              viewBox="0 0 24 24"
+              className="h-4 w-4 shrink-0"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            >
+              <path d="M3 21h18M5 21V10m0 0l7-7 7 7M9 21v-4h6v4" />
+            </svg>
+            <span
+              className={`whitespace-nowrap transition-opacity duration-200 ${
+                sidebarOpen ? "opacity-100" : "opacity-0 md:hidden"
+              }`}
+            >
+              Track in Court
             </span>
           </button>
         </div>
@@ -1358,12 +1401,63 @@ export default function CasesApp({
               </div>
             </div>
           </div>
-        ) : (
+        ) : selectedId ? (
           <div className="flex flex-1 flex-col items-center justify-center gap-3 p-6 text-center">
             <p className="text-sm text-white/50">Case not found.</p>
             <p className="text-xs text-white/30">
               It may have been deleted or you may no longer have access.
             </p>
+          </div>
+        ) : (
+          <div className="min-h-0 flex-1 overflow-y-auto p-4 sm:p-6">
+            <div className="mx-auto max-w-3xl">
+              <p className="text-xs font-medium uppercase tracking-[0.3em] text-white/40">
+                / Track in Court
+              </p>
+              <h2 className="mt-3 text-xl font-semibold tracking-tight text-white sm:text-2xl">
+                Track any case by CNR
+              </h2>
+              <p className="mt-2 max-w-xl text-sm leading-relaxed text-white/55">
+                Look up a live case on the official court portals with just
+                its 16-digit CNR — no need to open a case first. Save the CNR
+                to get re-check reminders.
+              </p>
+              <div className="mt-6">
+                <CourtTrackerCard
+                  key="standalone-tracker"
+                  onSavedCnr={() => setCnrRefresh((v) => v + 1)}
+                />
+              </div>
+              {trackedCases.length > 0 && (
+                <div className="mt-6">
+                  <h3 className="mb-3 text-sm font-semibold text-white/60">
+                    Cases you track ({trackedCases.length})
+                  </h3>
+                  <div className="space-y-2">
+                    {trackedCases.map((c) => (
+                      <button
+                        key={c.id}
+                        type="button"
+                        onClick={() => selectCase(c.id)}
+                        className="flex w-full items-center gap-3 rounded-xl border border-white/10 bg-white/[0.03] px-4 py-3 text-left transition-colors hover:bg-white/[0.06]"
+                      >
+                        <div className="min-w-0 flex-1">
+                          <div className="truncate text-sm font-medium text-white">
+                            {c.name}
+                          </div>
+                          <div className="mt-0.5 truncate font-mono text-[11px] tracking-wider text-white/40">
+                            {savedCnrs[c.id]}
+                          </div>
+                        </div>
+                        <span className="shrink-0 text-xs font-medium text-amber-400">
+                          Open →
+                        </span>
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              )}
+            </div>
           </div>
         )}
       </main>

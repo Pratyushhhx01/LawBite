@@ -2,8 +2,11 @@ import { describe, expect, it } from "vitest";
 import {
   COURT_STATUS_LINKS,
   filingYearFromCnr,
+  getSavedCnr,
   isValidCnr,
+  listSavedCnrs,
   normalizeCnr,
+  saveCnrForMatter,
 } from "@/lib/cnr";
 
 describe("CNR helpers", () => {
@@ -32,5 +35,16 @@ describe("CNR helpers", () => {
     for (const href of hrefs) {
       expect(href.startsWith("https://")).toBe(true);
     }
+  });
+
+  it("storage helpers no-op safely outside a browser", () => {
+    // No window/localStorage under vitest node env: reads yield nothing,
+    // writes must not throw.
+    expect(listSavedCnrs()).toEqual({});
+    expect(getSavedCnr("any-matter")).toBeNull();
+    expect(() =>
+      saveCnrForMatter("any-matter", "MHPU010012342023"),
+    ).not.toThrow();
+    expect(() => saveCnrForMatter("any-matter", null)).not.toThrow();
   });
 });

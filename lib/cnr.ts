@@ -74,6 +74,17 @@ export function getSavedCnr(matterId: string): string | null {
   return typeof cnr === "string" && isValidCnr(cnr) ? cnr : null;
 }
 
+/** All matterId → CNR pairs saved on this device (empty outside a browser). */
+export function listSavedCnrs(): Record<string, string> {
+  const out: Record<string, string> = {};
+  for (const [key, value] of Object.entries(readCnrMap())) {
+    if (typeof value === "string" && isValidCnr(value)) {
+      out[key] = value;
+    }
+  }
+  return out;
+}
+
 /** Persist (or with `cnr === null`, remove) the CNR saved for a matter. */
 export function saveCnrForMatter(matterId: string, cnr: string | null): void {
   if (typeof window === "undefined") return;

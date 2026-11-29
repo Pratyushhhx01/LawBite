@@ -12,8 +12,10 @@ import {
 } from "@/lib/cnr";
 
 interface CourtTrackerCardProps {
-  matterId: string;
-  matterName: string;
+  matterId?: string;
+  matterName?: string;
+  /** Called after the saved CNR changes so parents can refresh lists. */
+  onSavedCnr?: () => void;
 }
 
 const REMINDER_OPTIONS = [
@@ -23,8 +25,9 @@ const REMINDER_OPTIONS = [
 ];
 
 export default function CourtTrackerCard({
-  matterId,
-  matterName,
+  matterId = "standalone",
+  matterName = "",
+  onSavedCnr,
 }: CourtTrackerCardProps) {
   const [draft, setDraft] = useState("");
   // Read once per mount (remounted per matter via `key` at call sites), so
@@ -54,6 +57,7 @@ export default function CourtTrackerCard({
     setDraft("");
     setEditing(false);
     setNotice("CNR saved on this device.");
+    onSavedCnr?.();
   }
 
   function handleRemove() {
@@ -63,6 +67,7 @@ export default function CourtTrackerCard({
     setEditing(false);
     setError("");
     setNotice("CNR removed from this device.");
+    onSavedCnr?.();
   }
 
   async function handleRemind() {
@@ -79,7 +84,9 @@ export default function CourtTrackerCard({
         headers: { "Content-Type": "application/json" },
         credentials: "include",
         body: JSON.stringify({
-          title: `Check case status — ${matterName} (CNR ${savedCnr})`,
+          title: matterName
+            ? `Check case status — ${matterName} (CNR ${savedCnr})`
+            : `Check case status (CNR ${savedCnr})`,
           deadlineAt,
           type: "other",
         }),
