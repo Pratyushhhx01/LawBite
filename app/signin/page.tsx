@@ -1,9 +1,9 @@
 "use client";
 
 import Link from "next/link";
-import { Suspense, useState } from "react";
-import { useSearchParams } from "next/navigation";
-import { signIn } from "@/lib/auth-client";
+import { Suspense, useEffect, useState } from "react";
+import { useRouter, useSearchParams } from "next/navigation";
+import { signIn, signUp } from "@/lib/auth-client";
 import LogoIcon from "../components/LogoIcon";
 
 function GitHubIcon({ className }: { className?: string }) {
@@ -54,10 +54,51 @@ function shareIdFromNext(next: string | null): string | null {
 }
 
 function SignInForm() {
+  const router = useRouter();
   const searchParams = useSearchParams();
   const next = searchParams.get("next");
-  const [loading, setLoading] = useState<"google" | "github" | null>(null);
+  const [loading, setLoading] = useState<"google" | "github" | "email" | null>(
+    null,
+  );
   const [error, setError] = useState("");
+  // Which social buttons this server supports (fetched so unconfigured
+  // providers are hidden instead of failing with "Provider not found").
+  const [providers, setProviders] = useState<{
+    google: boolean;
+    github: boolean;
+  } | null>(null);
+  // Email mode: sign in with an existing account, or create a new one.
+  const [emailMode, setEmailMode] = useState<"signin" | "signup">("signin");
+  const [name, setName] = useState("");
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+
+  useEffect(() => {
+    let cancelled = false;
+    (async () => {
+      try {
+        const res = await fetch("/api/auth/providers");
+        if (!res.ok) return;
+        const data = await res.json();
+        if (!cancelled) {
+          setProviders({
+            google: !!data.google,
+            github: !!data.github,
+          });
+        }
+      } catch {
+        /* offline or server error: keep all buttons, errors surface on click */
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  const showGoogle = providers === null || providers.google;
+  const showGithub = providers === null || providers.github;
+  const socialAvailable =
+    providers === null || providers.google || providers.github;
 
   const safeNext =
     next && next.startsWith("/") && !next.startsWith("//") ? next : null;
@@ -91,6 +132,56 @@ function SignInForm() {
     }
   }
 
+  async function handleEmailAuth(e: React.FormEvent) {
+    e.preventDefault();
+    setLoading("email");
+    setError("");
+    try {
+      if (emailMode === "signup") {
+        if (!name.trim()) {
+          setError("Please enter your name.");
+          setLoading(null);
+          return;
+        }
+        await signUp.email(
+          {
+            email: email.trim(),
+            password,
+            name: name.trim(),
+            callbackURL,
+          },
+          {
+            onSuccess: () => {
+              router.replace(callbackURL);
+              router.refresh();
+            },
+            onError: (ctx) => {
+              setError(ctx.error.message);
+              setLoading(null);
+            },
+          },
+        );
+      } else {
+        await signIn.email(
+          { email: email.trim(), password },
+          {
+            onSuccess: () => {
+              router.replace(callbackURL);
+              router.refresh();
+            },
+            onError: (ctx) => {
+              setError(ctx.error.message);
+              setLoading(null);
+            },
+          },
+        );
+      }
+    } catch {
+      setLoading(null);
+      setError("Something went wrong. Please try again.");
+    }
+  }
+
   return (
     <div className="w-full max-w-sm">
       <div className="flex flex-col items-center text-center">
@@ -108,7 +199,9 @@ function SignInForm() {
         <p className="mt-2 text-sm text-white/55">
           {shareId
             ? "Sign in to continue this conversation."
-            : "Sign in with Google or GitHub to continue."}
+            : socialAvailable
+              ? "Sign in with Google, GitHub, or email to continue."
+              : "Social login isn't set up on this server — sign in with email to continue."}
         </p>
       </div>
 
@@ -118,30 +211,115 @@ function SignInForm() {
         </div>
       )}
 
-      <div className="mt-10 flex flex-col gap-3">
+      {socialAvailable && (
+        <div className="mt-10 flex flex-col gap-3">
+          {showGoogle && (
+            <button
+              type="button"
+              onClick={() => handleSocialLogin("google")}
+              disabled={loading !== null}
+              className="group flex w-full items-center justify-center gap-3 rounded-full border border-white/15 bg-white px-5 py-3 text-sm font-medium text-black transition-all duration-300 hover:scale-[1.01] hover:bg-white/95 focus:outline-none focus-visible:ring-2 focus-visible:ring-white/60 focus-visible:ring-offset-2 focus-visible:ring-offset-black disabled:opacity-60"
+            >
+              <GoogleIcon className="h-5 w-5" />
+              <span>
+                {loading === "google" ? "Connecting…" : "Continue with Google"}
+              </span>
+            </button>
+          )}
+          {showGithub && (
+            <button
+              type="button"
+              onClick={() => handleSocialLogin("github")}
+              disabled={loading !== null}
+              className="group flex w-full items-center justify-center gap-3 rounded-full border border-white/15 bg-white px-5 py-3 text-sm font-medium text-black transition-all duration-300 hover:scale-[1.01] hover:bg-white/95 focus:outline-none focus-visible:ring-2 focus-visible:ring-white/60 focus-visible:ring-offset-2 focus-visible:ring-offset-black disabled:opacity-60"
+            >
+              <GitHubIcon className="h-5 w-5" />
+              <span>
+                {loading === "github" ? "Connecting…" : "Continue with GitHub"}
+              </span>
+            </button>
+          )}
+        </div>
+      )}
+
+      {socialAvailable && (
+        <div className="my-6 flex items-center gap-3 text-xs text-white/35">
+          <span className="h-px flex-1 bg-white/10" />
+          or continue with email
+          <span className="h-px flex-1 bg-white/10" />
+        </div>
+      )}
+
+      <form
+        onSubmit={handleEmailAuth}
+        className={
+          socialAvailable ? "flex flex-col gap-3" : "mt-10 flex flex-col gap-3"
+        }
+      >
+        <div className="flex rounded-full border border-white/10 bg-white/[0.03] p-1 text-sm">
+          {(["signin", "signup"] as const).map((m) => (
+            <button
+              key={m}
+              type="button"
+              onClick={() => {
+                setEmailMode(m);
+                setError("");
+              }}
+              className={`flex-1 rounded-full px-4 py-1.5 transition-colors ${
+                emailMode === m
+                  ? "bg-white font-medium text-black"
+                  : "text-white/55 hover:text-white"
+              }`}
+            >
+              {m === "signin" ? "Sign in" : "Create account"}
+            </button>
+          ))}
+        </div>
+        {emailMode === "signup" && (
+          <input
+            type="text"
+            value={name}
+            onChange={(e) => setName(e.target.value)}
+            placeholder="Full name"
+            autoComplete="name"
+            className="w-full rounded-xl border border-white/10 bg-white/[0.03] px-4 py-2.5 text-sm text-white placeholder:text-white/30 focus:border-white/30 focus:outline-none"
+          />
+        )}
+        <input
+          type="email"
+          required
+          value={email}
+          onChange={(e) => setEmail(e.target.value)}
+          placeholder="Email address"
+          autoComplete="email"
+          className="w-full rounded-xl border border-white/10 bg-white/[0.03] px-4 py-2.5 text-sm text-white placeholder:text-white/30 focus:border-white/30 focus:outline-none"
+        />
+        <input
+          type="password"
+          required
+          minLength={8}
+          value={password}
+          onChange={(e) => setPassword(e.target.value)}
+          placeholder={
+            emailMode === "signup" ? "Password (min. 8 characters)" : "Password"
+          }
+          autoComplete={
+            emailMode === "signup" ? "new-password" : "current-password"
+          }
+          className="w-full rounded-xl border border-white/10 bg-white/[0.03] px-4 py-2.5 text-sm text-white placeholder:text-white/30 focus:border-white/30 focus:outline-none"
+        />
         <button
-          type="button"
-          onClick={() => handleSocialLogin("google")}
+          type="submit"
           disabled={loading !== null}
-          className="group flex w-full items-center justify-center gap-3 rounded-full border border-white/15 bg-white px-5 py-3 text-sm font-medium text-black transition-all duration-300 hover:scale-[1.01] hover:bg-white/95 focus:outline-none focus-visible:ring-2 focus-visible:ring-white/60 focus-visible:ring-offset-2 focus-visible:ring-offset-black disabled:opacity-60"
+          className="group flex w-full items-center justify-center gap-2 rounded-full bg-white px-5 py-3 text-sm font-medium text-black transition-all duration-300 hover:scale-[1.01] hover:bg-white/95 disabled:opacity-60"
         >
-          <GoogleIcon className="h-5 w-5" />
-          <span>
-            {loading === "google" ? "Connecting…" : "Continue with Google"}
-          </span>
+          {loading === "email"
+            ? "Please wait…"
+            : emailMode === "signin"
+              ? "Sign in with email"
+              : "Create account"}
         </button>
-        <button
-          type="button"
-          onClick={() => handleSocialLogin("github")}
-          disabled={loading !== null}
-          className="group flex w-full items-center justify-center gap-3 rounded-full border border-white/15 bg-white px-5 py-3 text-sm font-medium text-black transition-all duration-300 hover:scale-[1.01] hover:bg-white/95 focus:outline-none focus-visible:ring-2 focus-visible:ring-white/60 focus-visible:ring-offset-2 focus-visible:ring-offset-black disabled:opacity-60"
-        >
-          <GitHubIcon className="h-5 w-5" />
-          <span>
-            {loading === "github" ? "Connecting…" : "Continue with GitHub"}
-          </span>
-        </button>
-      </div>
+      </form>
 
       {shareId && (
         <div className="mt-8 text-center">
