@@ -102,7 +102,8 @@ export default function Showcase() {
         </Reveal>
 
         <Reveal delay={1}>
-          <div className="mt-14 flex items-stretch gap-6 lg:gap-10">
+          {/* Desktop preview row (lg and up) */}
+          <div className="mt-14 hidden items-stretch gap-6 lg:flex lg:gap-10">
             {/* Left feature cards */}
             <div className="hidden w-48 flex-shrink-0 flex-col justify-between py-2 lg:flex xl:w-56">
               {leftFeatures.map((feature) => (
@@ -359,6 +360,124 @@ export default function Showcase() {
             <div className="hidden w-48 flex-shrink-0 flex-col justify-between py-2 lg:flex xl:w-56">
               {rightFeatures.map((feature) => (
                 <FeatureCard key={feature.label} feature={feature} />
+              ))}
+            </div>
+          </div>
+
+          {/* Mobile-only preview: compact phone frame so nothing clips at the edges */}
+          <div className="mt-10 lg:hidden">
+            <div className="mx-auto w-full max-w-[340px] overflow-hidden rounded-[2rem] border border-white/10 bg-black shadow-[0_0_60px_rgba(255,255,255,0.06)]">
+              {/* Status bar */}
+              <div className="flex items-center justify-between px-6 pt-4 text-[10px] font-medium text-white/50">
+                <span>9:41</span>
+                <div className="flex items-center gap-1.5">
+                  <svg viewBox="0 0 24 24" className="h-3 w-3" fill="currentColor">
+                    <path d="M2 17h3v4H2zM7 13h3v8H7zM12 9h3v12h-3zM17 5h3v16h-3z" />
+                  </svg>
+                  <svg viewBox="0 0 24 24" className="h-3 w-3" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
+                    <path d="M5 12.55a11 11 0 0 1 14.08 0M8.53 16.11a6 6 0 0 1 6.95 0M12 20h.01" />
+                  </svg>
+                  <svg viewBox="0 0 28 12" className="h-3 w-6" fill="none" stroke="currentColor">
+                    <rect x="0.5" y="0.5" width="22" height="11" rx="3" strokeOpacity="0.4" />
+                    <rect x="2" y="2" width="15" height="8" rx="1.5" fill="currentColor" stroke="none" />
+                    <path d="M25 4v4a2 2 0 0 0 0-4z" fill="currentColor" stroke="none" opacity="0.4" />
+                  </svg>
+                </div>
+              </div>
+
+              {/* App header */}
+              <div className="mt-2 flex items-center gap-2 border-b border-white/10 px-4 pb-3">
+                <LogoIcon className="h-5 w-5 shrink-0" />
+                <div className="min-w-0">
+                  <div className="truncate text-xs font-semibold text-white">
+                    Tenant eviction rights
+                  </div>
+                  <div className="text-[9px] uppercase tracking-[0.2em] text-white/40">
+                    Talk to AI
+                  </div>
+                </div>
+              </div>
+
+              {/* Messages */}
+              <div className="space-y-3 px-4 py-4">
+                <div className="flex justify-end">
+                  <div className="max-w-[85%] rounded-2xl rounded-br-md bg-white px-3 py-2 text-xs leading-relaxed text-black">
+                    Can my landlord evict me without notice?
+                  </div>
+                </div>
+
+                <div className="flex justify-start">
+                  <div className="max-w-[92%] rounded-2xl rounded-bl-md border border-white/10 bg-white/[0.03] px-3 py-2 text-xs leading-relaxed text-white/85">
+                    <p className="mb-1.5">
+                      No — under Indian law, self-help eviction is illegal. Only
+                      a court can order eviction.
+                    </p>
+                    <ul className="space-y-1 text-white/70">
+                      <li className="flex gap-1.5">
+                        <span className="text-white/40">•</span>
+                        Written notice is mandatory
+                      </li>
+                      <li className="flex gap-1.5">
+                        <span className="text-white/40">•</span>
+                        A valid legal ground is required
+                      </li>
+                    </ul>
+                  </div>
+                </div>
+
+                <div className="flex justify-end">
+                  <div className="max-w-[85%] rounded-2xl rounded-br-md bg-white px-3 py-2 text-xs leading-relaxed text-black">
+                    I live in Maharashtra, what applies?
+                  </div>
+                </div>
+              </div>
+
+              {/* Suggestion chips */}
+              <div className="flex flex-wrap gap-1.5 px-4 pb-2">
+                {["Notice period?", "Rent Control Act", "File a complaint"].map(
+                  (chip) => (
+                    <span
+                      key={chip}
+                      className="rounded-full border border-white/10 bg-white/[0.03] px-2.5 py-1 text-[10px] text-white/60"
+                    >
+                      {chip}
+                    </span>
+                  ),
+                )}
+              </div>
+
+              {/* Input */}
+              <div className="border-t border-white/10 px-4 py-3">
+                <div className="flex items-center gap-2 rounded-full border border-white/10 bg-white/[0.03] p-1.5 pl-3">
+                  <span className="flex-1 truncate text-xs text-white/40">
+                    Message LawBite…
+                  </span>
+                  <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-white text-black">
+                    <svg viewBox="0 0 20 20" className="h-3 w-3" fill="currentColor">
+                      <path d="M2.5 2.5l15 7.5-15 7.5V12l10-2-10-2V2.5z" />
+                    </svg>
+                  </span>
+                </div>
+                <p className="mt-2 text-center text-[10px] text-white/30">
+                  Grounded in 157+ Indian bare acts
+                </p>
+              </div>
+            </div>
+
+            {/* Mobile feature grid */}
+            <div className="mx-auto mt-6 grid w-full max-w-[340px] grid-cols-2 gap-2.5">
+              {[...leftFeatures, ...rightFeatures].map((feature) => (
+                <div
+                  key={feature.label}
+                  className="rounded-xl border border-white/10 bg-white/[0.03] p-3"
+                >
+                  <div className="text-xs font-medium text-white/85">
+                    {feature.label}
+                  </div>
+                  <div className="mt-0.5 text-[11px] leading-snug text-white/45">
+                    {feature.desc}
+                  </div>
+                </div>
               ))}
             </div>
           </div>
