@@ -1103,6 +1103,17 @@ export default function CasesApp({
                 </div>
                 <div className="flex shrink-0 gap-2">
                   <button
+                    type="button"
+                    onClick={() =>
+                      document
+                        .getElementById("track-in-court")
+                        ?.scrollIntoView({ behavior: "smooth" })
+                    }
+                    className="rounded-md border border-white/10 px-3 py-1.5 text-xs text-white/50 transition-colors hover:text-white/70"
+                  >
+                    Track in Court
+                  </button>
+                  <button
                     onClick={() => startEdit(selectedCase)}
                     className="rounded-md border border-white/10 px-3 py-1.5 text-xs text-white/50 transition-colors hover:text-white/70"
                   >
@@ -1156,6 +1167,14 @@ export default function CasesApp({
                   </p>
                 </div>
               )}
+
+              <div id="track-in-court" className="mb-6 scroll-mt-4">
+                <CourtTrackerCard
+                  key={detail.id}
+                  matterId={detail.id}
+                  matterName={detail.name}
+                />
+              </div>
 
               <div className="mb-6">
                 <div className="mb-3 flex items-center justify-between">
@@ -1336,13 +1355,6 @@ export default function CasesApp({
                     ))}
                   </div>
                 )}
-              </div>
-              <div className="mt-6">
-                <CourtTrackerCard
-                  key={detail.id}
-                  matterId={detail.id}
-                  matterName={detail.name}
-                />
               </div>
             </div>
           </div>
