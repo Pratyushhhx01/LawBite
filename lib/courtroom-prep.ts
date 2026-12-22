@@ -75,7 +75,7 @@ export interface CourtroomPrepBrief {
 }
 
 export const COURTROOM_DISCLAIMER =
-  "Every statutory authority and case citation cited in this brief is verified against authoritative Indian primary legal sources. The suggested arguments, counterarguments, and cross-examination questions are tactical litigation hypotheses and do not guarantee judicial relief. Advocates must apply independent legal judgment before submitting pleadings or arguing before the court.";
+  "The laws and court cases listed here are checked against official Indian legal sources. The arguments, counterarguments, and questions are suggestions to help you prepare — they do not guarantee a win in court. Always review your strategy with a licensed advocate before filing or arguing in court.";
 
 /**
  * Analyzes case facts to extract legal issues, generate bilateral arguments,
@@ -107,8 +107,8 @@ export async function generateCourtroomPrepBrief(input: {
   if (lower.includes("lease") || lower.includes("lock") || lower.includes("dispossession") || lower.includes("specific relief") || lower.includes("injunction")) {
     const issueLease: LegalIssueItem = {
       id: "issue-lease-injunction",
-      issueText: "Whether the petitioner is entitled to immediate interim mandatory injunction / restoration of possession under Section 6 Specific Relief Act or mandatory specific performance under Section 10?",
-      governingLaw: "Specific Relief Act, 1963 (Sections 6 & 10 as amended in 2018); Transfer of Property Act, 1882 (Section 106)",
+      issueText: "Can the tenant ask the court to immediately reopen the property or enforce the lease agreement?",
+      governingLaw: "Specific Relief Act, 1963 (Sections 6 & 10 — protects someone from being locked out and lets courts enforce valid contracts); Transfer of Property Act, 1882 (Section 106 — requires proper notice before ending a lease)",
     };
     legalIssues.push(issueLease);
 
@@ -116,23 +116,23 @@ export async function generateCourtroomPrepBrief(input: {
       issueId: issueLease.id,
       issueText: issueLease.issueText,
       petitionerArguments: [
-        "Dispossession of a tenant by locking out without statutory notice or due process is per se illegal under Section 6 Specific Relief Act.",
-        "Under Section 10 Specific Relief Act (post-2018 amendment), specific performance of commercial contracts is mandatory and no longer discretionary.",
+        "Locking out a tenant without giving proper legal notice or going to court is illegal under Section 6 of the Specific Relief Act. Even if there is a rent dispute, a landlord cannot take the law into their own hands.",
+        "Since the 2018 amendment to Section 10 of the Specific Relief Act, courts generally must enforce valid business contracts instead of treating it as optional.",
       ],
       respondentArguments: [
-        "Tenant committed material breach of payment obligations disentitling them to equitable or injunctive relief.",
+        "The tenant broke a major rule of the lease (such as not paying rent), so they should not get emergency court protection.",
       ],
       counterargumentsPetitioner: [
-        "Even where breach is alleged, peaceful possession cannot be forcibly disturbed without decree of a competent court.",
+        "Even if the landlord claims rent was unpaid, they still cannot force a tenant out without a court order.",
       ],
       counterargumentsRespondent: [
-        "Remedy lies in monetary damages rather than continuing occupation.",
+        "The tenant can claim money for any loss instead of asking to keep using the property.",
       ],
       weaknessesPetitioner: [
-        "Must demonstrate readiness and willingness to clear undisputed arrears or deposit security.",
+        "The tenant needs to show they are ready and willing to pay any undisputed pending rent or deposit.",
       ],
       weaknessesRespondent: [
-        "Unilateral self-help lockout directly offends public policy and settled Supreme Court jurisprudence.",
+        "Locking someone out on your own without a court order goes directly against settled Supreme Court rulings.",
       ],
     });
 
@@ -141,28 +141,28 @@ export async function generateCourtroomPrepBrief(input: {
       citation: "(2020) 19 SCC 80",
       court: "Supreme Court of India",
       precedentStatus: "Good Law",
-      relevance: "Supreme Court bench holding that post-2018 amendment to Section 10 of the Specific Relief Act, specific performance is mandatory.",
+      relevance: "The Supreme Court confirmed that after the 2018 change to Section 10 of the Specific Relief Act, enforcing a valid contract is the default rule, not just a court's choice.",
       sourceUrl: "https://digiscr.sci.gov.in/view_file?file_name=2020_19_SCC_80.pdf",
     });
 
     hearingQuestions.push({
-      question: "Counsel, on what statutory authority was physical access to the warehouse restricted without invoking the dispute resolution mechanism?",
+      question: "Under what legal rule did you lock the property without first using the dispute process in the lease or going to court?",
       targetedParty: "Respondent",
-      strategicIntent: "Interrogating procedural legality of lockout.",
-      suggestedAnswerStrategy: "Establish that lockout was a protective preservation measure rather than dispossession.",
+      strategicIntent: "The judge is checking whether the lockout was legal or done without proper process.",
+      suggestedAnswerStrategy: "Explain calmly that locking the doors was only to keep the property safe — not to permanently throw the tenant out — and show any prior messages or notices sent.",
     });
 
     crossExam.push({
-      targetWitness: "Respondent / Lessor Authorised Signatory",
-      question: "Did your company issue any formal 15-day termination notice under Section 106 of the Transfer of Property Act prior to padlocking the premises?",
-      purpose: "Establish non-compliance with statutory notice prerequisite.",
-      statutoryBasis: "Section 106 Transfer of Property Act, 1882; Section 6 Specific Relief Act, 1963",
+      targetWitness: "Respondent / Landlord Representative",
+      question: "Did you send a formal 15-day written notice to end the lease before putting a lock on the property?",
+      purpose: "To show the landlord skipped the required legal notice step before locking the tenant out.",
+      statutoryBasis: "Section 106, Transfer of Property Act, 1882 (written notice to end a lease) & Section 6, Specific Relief Act, 1963 (protection from forced lockout)",
     });
 
     evidenceChecklist.push({
-      documentOrExhibit: "Registered / Stamped Lease Deed with Security Deposit Proof",
-      relevance: "Establishes lawful tenancy inception and monetary covenants.",
-      mandatoryPrerequisite: "Original stamped agreement and Section 63 BSA certificate for electronic payment receipts.",
+      documentOrExhibit: "Signed/Registered Lease Agreement and Proof of Security Deposit",
+      relevance: "Proves the tenant was legally occupying the property and shows the agreed rent and deposit terms.",
+      mandatoryPrerequisite: "Keep the original stamped lease. If showing digital payment receipts (UPI/bank transfer), attach a Section 63 BSA certificate (proof that digital records are genuine).",
       status: "Readily Available",
     });
   }
@@ -170,8 +170,8 @@ export async function generateCourtroomPrepBrief(input: {
   if (lower.includes("arrest") || lower.includes("bail") || lower.includes("498a") || lower.includes("custod")) {
     const issue1: LegalIssueItem = {
       id: "issue-1",
-      issueText: "Whether the arrest / custodial detention conforms with mandatory procedural safeguards under Section 41 & 41A CrPC (BNSS 35) and guidelines in Arnesh Kumar?",
-      governingLaw: "CrPC Section 41 / BNSS Section 35; IPC Section 498A / BNS Section 85",
+      issueText: "Did the police follow the required legal rules before making this arrest?",
+      governingLaw: "CrPC Section 41 & 41A / BNSS Section 35 (rules police must follow before arresting someone); IPC Section 498A / BNS Section 85 (cruelty/harassment law)",
     };
     legalIssues.push(issue1);
 
@@ -179,25 +179,25 @@ export async function generateCourtroomPrepBrief(input: {
       issueId: issue1.id,
       issueText: issue1.issueText,
       petitionerArguments: [
-        "The arrest was executed mechanically without satisfying the dual conditions of Section 41(1)(b) CrPC or recording reasonable necessity.",
-        "Notice of appearance under Section 41A CrPC was not served prior to custodial curtailment, violating Arnesh Kumar mandatory guidelines.",
-        "Liberty under Article 21 was infringed by oppressive procedural non-compliance.",
+        "The police made the arrest automatically without writing down a real, valid reason why custody was necessary under the law.",
+        "The police did not send a written notice asking the person to appear for questioning first, which violates the Supreme Court's Arnesh Kumar guidelines.",
+        "Not following these steps unfairly took away the person's right to personal freedom under Article 21 of the Constitution.",
       ],
       respondentArguments: [
-        "Custodial interrogation was strictly necessary to recover material dowry articles / incriminatory evidence.",
-        "Specific allegations of cruelty and harassment are recorded in the complaint.",
+        "Holding the accused in custody was needed to recover important evidence or dowry items.",
+        "The complaint contains specific claims of cruelty and harassment.",
       ],
       counterargumentsPetitioner: [
-        "Prosecution cannot substitute generic recovery justifications for statutory objective satisfaction under Section 41.",
+        "The police cannot just give a general reason like 'recovery' — they must record specific facts showing why arrest was truly needed.",
       ],
       counterargumentsRespondent: [
-        "Accused evaded cooperative investigation, necessitating coercive apprehension.",
+        "The accused avoided cooperating with the investigation, so the police had to make an arrest.",
       ],
       weaknessesPetitioner: [
-        "If prior evasive conduct is documented in the case diary, the court may lean towards custodial necessity.",
+        "If the police diary shows the accused actually ignored earlier notices or refused to cooperate, the court may agree that custody was justified.",
       ],
       weaknessesRespondent: [
-        "Failure of the police officer to furnish the check-list to the Magistrate renders detention order susceptible to quashing.",
+        "If the police failed to hand over the required arrest checklist to the Magistrate, the court can cancel the detention order.",
       ],
     });
 
@@ -209,29 +209,29 @@ export async function generateCourtroomPrepBrief(input: {
         citation: arneshPrecedent.citation || "(2014) 8 SCC 273",
         court: arneshPrecedent.court || "Supreme Court of India",
         precedentStatus: "Good Law",
-        relevance: "Mandates strict adherence to Section 41/41A check-lists for offences punishable up to 7 years.",
+        relevance: "For offences carrying up to 7 years in jail, police must use a checklist and give written reasons instead of arresting people automatically.",
         sourceUrl: "https://digiscr.sci.gov.in/view_file?file_name=2014_8_SCC_273.pdf",
       });
     }
 
     hearingQuestions.push({
-      question: "Counsel, did the investigating agency record reasons in writing under Section 41(1)(b) before curtailing personal liberty?",
+      question: "Did the police write down clear reasons why this arrest was necessary before taking the person into custody?",
       targetedParty: "Respondent",
-      strategicIntent: "Testing statutory compliance with arrest prerequisites.",
-      suggestedAnswerStrategy: "Direct the Bench to the arrest memo and case diary entry documenting specific reasons.",
+      strategicIntent: "The judge is checking whether the police followed the mandatory arrest checklist.",
+      suggestedAnswerStrategy: "Point the judge directly to the exact lines in the arrest memo and police diary that explain why custody was needed.",
     });
 
     crossExam.push({
       targetWitness: "Investigating Officer (I.O.)",
-      question: "Is it correct that you did not serve any formal written notice under Section 41A CrPC on the accused prior to effecting arrest?",
-      purpose: "Establish non-compliance with Arnesh Kumar directions.",
-      statutoryBasis: "Section 145 Indian Evidence Act / Section 148 BSA (Cross-examination as to previous statements).",
+      question: "Isn't it true that you did not send any written notice asking the accused to appear for questioning before arresting them?",
+      purpose: "To show the police skipped the required notice step from the Arnesh Kumar ruling.",
+      statutoryBasis: "Section 145 Indian Evidence Act / Section 148 BSA (questioning a witness about earlier written records).",
     });
 
     evidenceChecklist.push({
       documentOrExhibit: "Arrest Memo & Inspection Memo",
-      relevance: "Proves exact time, grounds, and statutory compliance during arrest under D.K. Basu guidelines.",
-      mandatoryPrerequisite: "Signed by at least one independent witness and counter-signed by arrestee.",
+      relevance: "Shows the exact time of arrest, why the arrest happened, and whether police followed D.K. Basu safety rules.",
+      mandatoryPrerequisite: "Must be signed by at least one independent witness and also signed by the arrested person.",
       status: "Must Procure",
     });
   }
@@ -239,8 +239,8 @@ export async function generateCourtroomPrepBrief(input: {
   if (lower.includes("fir") || lower.includes("complaint") || lower.includes("cognizable") || lower.includes("police refusal")) {
     const issue2: LegalIssueItem = {
       id: "issue-2",
-      issueText: "Whether registration of FIR is mandatory upon disclosure of a cognizable offence under Section 154 CrPC (BNSS 173)?",
-      governingLaw: "CrPC Section 154 / BNSS Section 173; Lalita Kumari v. Govt. of U.P.",
+      issueText: "Were the police legally required to register an FIR as soon as the complaint described a serious crime?",
+      governingLaw: "CrPC Section 154 / BNSS Section 173 (rules for registering an FIR); Lalita Kumari v. Govt. of U.P.",
     };
     legalIssues.push(issue2);
 
@@ -248,23 +248,23 @@ export async function generateCourtroomPrepBrief(input: {
       issueId: issue2.id,
       issueText: issue2.issueText,
       petitionerArguments: [
-        "Under Lalita Kumari (Constitution Bench), registration of an FIR is imperative when information discloses a cognizable offence.",
-        "Police have no discretion to embark on preliminary enquiry outside the narrow exceptions recognized by the Supreme Court.",
+        "Under the Supreme Court's Lalita Kumari ruling, police must register an FIR whenever a complaint describes a serious (cognizable) crime.",
+        "Police cannot delay the FIR to run an informal check except in a few narrow cases (like certain family or business disputes).",
       ],
       respondentArguments: [
-        "The matter involves a commercial / matrimonial dispute where preliminary enquiry was legitimate within the 14-day window.",
+        "Because this involved a family or business dispute, the police were allowed to do a quick initial check within the 14-day window.",
       ],
       counterargumentsPetitioner: [
-        "Even in permissible categories, preliminary enquiry cannot exceed the statutory timeline and must be strictly confined to verifying if an offence is disclosed.",
+        "Even when an initial check is allowed, it cannot go past the time limit and is only meant to confirm whether the complaint describes a crime.",
       ],
       counterargumentsRespondent: [
-        "Complaint was frivolous and motivated by civil recovery disputes.",
+        "The complaint was weak or filed mainly to pressure the other side over a civil money dispute.",
       ],
       weaknessesPetitioner: [
-        "Delay in lodging complaint must be explained with cogent reasons.",
+        "If there was a long delay before filing the complaint, the petitioner must give a clear, believable reason for it.",
       ],
       weaknessesRespondent: [
-        "Prolonged inaction exceeding 14 days without FIR registration violates Section 173 BNSS.",
+        "Waiting more than 14 days without registering the FIR breaks Section 173 of the BNSS.",
       ],
     });
 
@@ -275,36 +275,36 @@ export async function generateCourtroomPrepBrief(input: {
         citation: lalitaPrecedent.citation || "(2014) 2 SCC 1",
         court: lalitaPrecedent.court || "Supreme Court of India",
         precedentStatus: "Good Law",
-        relevance: "Constitution Bench ruling holding FIR registration mandatory for cognizable offences.",
+        relevance: "A 5-judge Supreme Court bench ruled that registering an FIR is mandatory when a complaint shows a serious (cognizable) crime.",
         sourceUrl: "https://digiscr.sci.gov.in/view_file?file_name=2014_2_SCC_1.pdf",
       });
     }
 
     hearingQuestions.push({
-      question: "Why was the FIR not registered immediately upon receipt of the written complaint disclosing cognizable allegations?",
+      question: "Why was the FIR not registered right away when the written complaint already described a serious crime?",
       targetedParty: "Respondent",
-      strategicIntent: "Inquiring into police delay or inaction.",
-      suggestedAnswerStrategy: "Demonstrate that preliminary inquiry was legitimately initiated under the matrimonial/commercial exception.",
+      strategicIntent: "The judge is asking why the police delayed acting on the complaint.",
+      suggestedAnswerStrategy: "Show clearly that the case fell under an allowed exception (such as a family or business dispute) and that the initial check stayed within the time limit.",
     });
 
     crossExam.push({
-      targetWitness: "Complainant / First Informant",
-      question: "Is it correct that there was a delay in lodging the complaint, and can you explain each day of delay with supporting reasons?",
-      purpose: "Test delay/laches defence and credibility of FIR version under Section 154 BNSS.",
-      statutoryBasis: "Section 148 BSA (Cross-examination as to previous statements); Section 173 BNSS",
+      targetWitness: "Complainant / Person Who Filed the Complaint",
+      question: "There was a delay before you filed this complaint — can you explain clearly why you waited each day?",
+      purpose: "To check whether the delay weakens the complaint or raises doubts about the story.",
+      statutoryBasis: "Section 148 BSA (questioning a witness about earlier statements) & Section 173 BNSS",
     });
 
     crossExam.push({
       targetWitness: "Station House Officer (S.H.O.)",
-      question: "Did you record the information in the General Diary on receipt, and what preliminary enquiry, if any, did you conduct within the permitted window before registering the FIR?",
-      purpose: "Establish compliance or breach of Lalita Kumari mandatory registration timeline.",
+      question: "Did you note this complaint in the station's General Diary the day you received it, and what checks did you do before registering the FIR?",
+      purpose: "To show whether the police followed the mandatory Lalita Kumari timeline.",
       statutoryBasis: "Section 154 CrPC / Section 173 BNSS; Lalita Kumari v. Govt. of U.P. (2014) 2 SCC 1",
     });
 
     evidenceChecklist.push({
-      documentOrExhibit: "Original Written Complaint with Police Diary Acknowledgment",
-      relevance: "Evidences the date, time, and exact cognizable disclosures submitted to the Station House Officer.",
-      mandatoryPrerequisite: "Stamped receiving copy or postal speed-post tracking receipt.",
+      documentOrExhibit: "Copy of the Written Complaint with Police Receipt/Stamp",
+      relevance: "Proves the exact date, time, and details of what was reported to the police station.",
+      mandatoryPrerequisite: "Keep a stamped receiving copy from the station or a speed-post tracking receipt.",
       status: "Readily Available",
     });
   }
@@ -312,8 +312,8 @@ export async function generateCourtroomPrepBrief(input: {
   if (lower.includes("privacy") || lower.includes("surveillance") || lower.includes("search") || lower.includes("biometric") || lower.includes("phone")) {
     const issue3: LegalIssueItem = {
       id: "issue-3",
-      issueText: "Whether the search, data seizure, or interception infringes the Fundamental Right to Privacy under Article 21?",
-      governingLaw: "Constitution of India, Article 21; Information Technology Act, 2000; Puttaswamy (2017)",
+      issueText: "Did the search, phone seizure, or data collection violate the person's Right to Privacy?",
+      governingLaw: "Constitution of India, Article 21 (Right to Life & Privacy); Information Technology Act, 2000; Puttaswamy (2017)",
     };
     legalIssues.push(issue3);
 
@@ -321,24 +321,24 @@ export async function generateCourtroomPrepBrief(input: {
       issueId: issue3.id,
       issueText: issue3.issueText,
       petitionerArguments: [
-        "Right to privacy is an inviolable fundamental right under Article 21 as held unanimously in Puttaswamy.",
-        "Seizure and extraction of digital devices without judicial warrant or procedural protocols fails the proportionality test.",
+        "The Supreme Court ruled unanimously in Puttaswamy that privacy is a fundamental right protected under Article 21.",
+        "Taking someone's phone or copying their personal data without a warrant or strict legal safeguards goes too far and is unfair.",
       ],
       respondentArguments: [
-        "State has a legitimate interest in preventing and investigating serious crime.",
-        "Action was authorized under statutory investigation powers under Section 91/100 CrPC.",
+        "The government has a genuine duty to prevent and investigate serious crimes.",
+        "The search or seizure was carried out using investigation powers allowed under Sections 91/100 CrPC.",
       ],
       counterargumentsPetitioner: [
-        "Statutory powers under ordinary code cannot bypass four-part constitutional proportionality standards.",
+        "General investigation powers do not let authorities ignore the Supreme Court's privacy fairness test — they must show the step was necessary and not excessive.",
       ],
       counterargumentsRespondent: [
-        "Procedural safeguards were complied with by securing independent panchas during seizure.",
+        "The officers followed the rules by having independent witnesses (panchas) present during the seizure.",
       ],
       weaknessesPetitioner: [
-        "Public security or crime prevention constitutes a recognized legitimate state aim.",
+        "Preventing crime and protecting public safety are accepted reasons the government can use to limit privacy in limited situations.",
       ],
       weaknessesRespondent: [
-        "Lack of formal hash-value generation at the time of seizure invalidates digital integrity.",
+        "If officers did not record a digital fingerprint (hash value) when seizing the phone, the court may doubt whether the data was tampered with.",
       ],
     });
 
@@ -349,37 +349,37 @@ export async function generateCourtroomPrepBrief(input: {
         citation: puttaswamyPrecedent.citation || "(2017) 10 SCC 1",
         court: "Supreme Court of India",
         precedentStatus: "Good Law",
-        relevance: "Unanimous 9-judge bench establishing privacy as a Part III fundamental right and creating the four-prong proportionality test.",
+        relevance: "A 9-judge Supreme Court bench ruled that privacy is a fundamental right and set a 4-step fairness test before the government can limit it.",
         sourceUrl: "https://digiscr.sci.gov.in/view_file?file_name=2017_10_SCC_1.pdf",
       });
     }
 
     evidenceChecklist.push({
       documentOrExhibit: "Digital Evidence Certificate under Section 63 BSA (formerly Sec 65B Evidence Act)",
-      relevance: "Mandatory condition precedent for the admissibility of electronic records and phone extractions.",
-      mandatoryPrerequisite: "Signed certificate by lawful operator/custodian identifying device, cryptographic hash value, and unbroken chain of custody.",
+      relevance: "Courts require this certificate before they will accept phone data, screenshots, or electronic files as evidence.",
+      mandatoryPrerequisite: "Must be signed by the person who handled the device, listing the device details, its digital fingerprint (hash value), and who had custody of it.",
       status: "Must Procure",
     });
 
     hearingQuestions.push({
-      question: "Counsel, was the search, seizure, or interception backed by a judicial warrant or statutory authorisation satisfying the Puttaswamy proportionality test?",
+      question: "Was this search, seizure, or data check backed by a court warrant or written approval showing it was truly necessary?",
       targetedParty: "Respondent",
-      strategicIntent: "Testing legality, legitimate aim, and least-restrictive-means compliance.",
-      suggestedAnswerStrategy: "Produce warrant/authorisation, necessity record, and hash-value chain-of-custody to satisfy proportionality.",
+      strategicIntent: "The judge is checking whether the action followed the law and used the least intrusive method.",
+      suggestedAnswerStrategy: "Show the warrant or written approval, explain why no simpler option would work, and provide the record proving the data stayed untouched.",
     });
 
     crossExam.push({
       targetWitness: "Seizing / Investigating Officer",
-      question: "Did you generate and record the cryptographic hash value of the device at the time of seizure, and was an independent witness present throughout?",
-      purpose: "Challenge integrity and admissibility of digital evidence without Section 63 BSA certificate.",
-      statutoryBasis: "Section 63 BSA (Electronic records admissibility); Section 148 BSA (Cross-examination as to previous statements)",
+      question: "Did you record the phone's digital fingerprint (hash value) the moment you seized it, and was an independent witness watching the whole time?",
+      purpose: "To question whether the digital evidence was kept safe from tampering or accidental changes.",
+      statutoryBasis: "Section 63 BSA (when digital evidence is allowed in court) & Section 148 BSA",
     });
 
     crossExam.push({
-      targetWitness: "Complainant / Device Custodian",
-      question: "Who had custody and access to the device between the alleged incident and its production, and was any data altered, forwarded, or deleted in that window?",
-      purpose: "Expose chain-of-custody gaps and prior-statement contradictions.",
-      statutoryBasis: "Section 63 BSA; Section 119 BSA (Hostile witness / contradiction)",
+      targetWitness: "Complainant / Person Who Held the Device",
+      question: "Who had access to the device between the incident and handing it over, and could anything have been edited, forwarded, or deleted during that time?",
+      purpose: "To point out gaps in who controlled the device and whether the data might have changed.",
+      statutoryBasis: "Section 63 BSA & Section 119 BSA",
     });
   }
 
@@ -387,7 +387,7 @@ export async function generateCourtroomPrepBrief(input: {
   if (legalIssues.length === 0) {
     const issueGeneral: LegalIssueItem = {
       id: "issue-general",
-      issueText: "Whether the petitioner has established a prima facie case with clear cause of action for judicial relief?",
+      issueText: "Does the person filing the case have enough facts and a clear legal reason to ask the court for help?",
       governingLaw: "Code of Civil Procedure, 1908 / Code of Criminal Procedure, 1973; Indian Contract Act, 1872",
     };
     legalIssues.push(issueGeneral);
@@ -396,24 +396,24 @@ export async function generateCourtroomPrepBrief(input: {
       issueId: issueGeneral.id,
       issueText: issueGeneral.issueText,
       petitionerArguments: [
-        "Material facts demonstrate clear infringement of legal rights and subsisting injury.",
-        "Statutory pre-requisites and limitation periods are fully satisfied.",
+        "The key facts clearly show that a legal right was violated and real harm happened.",
+        "All required legal steps were followed, and the case was filed within the allowed time limit.",
       ],
       respondentArguments: [
-        "The petition is premature, lacks clean hands, or is barred by delay and laches.",
-        "An alternate efficacious statutory remedy exists before tribunal/civil court.",
+        "This case was filed too early, leaves out important facts, or waited too long to come to court.",
+        "There is another legal forum (like a tribunal or local civil court) that should hear this instead.",
       ],
       counterargumentsPetitioner: [
-        "Alternate remedy is not an absolute bar when fundamental rights or natural justice principles are violated.",
+        "Having another forum does not block the court from stepping in when basic fairness or fundamental rights are violated.",
       ],
       counterargumentsRespondent: [
-        "Disputed questions of fact cannot be resolved under extraordinary writ jurisdiction.",
+        "When both sides disagree on the actual facts, the court needs a full trial with evidence — not a quick ruling.",
       ],
       weaknessesPetitioner: [
-        "Existence of unresolved factual disputes requiring trial evidence.",
+        "If key facts are still disputed, the case may need a full trial instead of an immediate order.",
       ],
       weaknessesRespondent: [
-        "Arbitrary state action without reasoned orders cannot be shielded behind technical objections.",
+        "An unfair decision made without giving clear reasons cannot be defended just by pointing to technical rules.",
       ],
     });
 
@@ -431,43 +431,43 @@ export async function generateCourtroomPrepBrief(input: {
     }
 
     hearingQuestions.push({
-      question: "Counsel, why should this Court exercise jurisdiction when an alternate statutory forum exists?",
+      question: "Why should this court hear the case when another tribunal or lower court is already set up to handle it?",
       targetedParty: "Petitioner",
-      strategicIntent: "Testing maintainability under Article 226/32 or discretionary civil remedy.",
-      suggestedAnswerStrategy: "Emphasize breach of natural justice or complete absence of statutory jurisdiction.",
+      strategicIntent: "The judge is checking whether this case was filed in the right court.",
+      suggestedAnswerStrategy: "Explain clearly that basic fairness rules were broken, or that the other forum does not have the power to fix the problem.",
     });
 
     crossExam.push({
       targetWitness: "Opposite Party Witness",
-      question: "Is it correct that the facts you now assert differ from your earlier written statement or notice reply on material particulars?",
-      purpose: "Confront witness with prior contradictions to shake credibility.",
-      statutoryBasis: "Section 148 BSA (Cross-examination as to previous statements in writing)",
+      question: "What you are saying today is different from what you wrote earlier in your reply or statement — which version is true?",
+      purpose: "To show the witness changed their story, which makes their testimony less trustworthy.",
+      statutoryBasis: "Section 148 BSA (questioning a witness about earlier written statements)",
     });
 
     crossExam.push({
       targetWitness: "Opposite Party Witness",
-      question: "Admit or deny: the key document you rely on was never disclosed to our side before filing, and no statutory pre-suit notice was served?",
-      purpose: "Establish suppression of documents and non-compliance with mandatory notice procedure.",
-      statutoryBasis: "Order XI CPC (Discovery); Section 148 BSA; Limitation Act, 1963",
+      question: "Yes or no: you never shared this key document with us before the case was filed, and you never sent a formal warning notice either?",
+      purpose: "To show important papers were held back and required notice steps were skipped.",
+      statutoryBasis: "Order XI CPC (sharing documents); Section 148 BSA; Limitation Act, 1963",
     });
 
     evidenceChecklist.push({
-      documentOrExhibit: "Primary Impugned Order / Contractual Agreement",
-      relevance: "Establishes foundational cause of action and legal relationship.",
-      mandatoryPrerequisite: "Original or certified true copy with proper court fees.",
+      documentOrExhibit: "Main Court Order, Notice, or Signed Agreement",
+      relevance: "Shows the exact agreement or decision this dispute is about.",
+      mandatoryPrerequisite: "Keep the original or a certified copy, with proper court fees paid.",
       status: "Readily Available",
     });
   }
 
   // Identify Missing Information Alerts
   if (!lower.includes("date") && !lower.includes("202")) {
-    missingInfo.push("Exact date of cause of action or occurrence is missing. Critical to verify limitation period under Limitation Act, 1963.");
+    missingInfo.push("The exact date of the event is missing. Dates matter because every case has a legal deadline to file under the Limitation Act, 1963.");
   }
   if (!lower.includes("jurisdiction") && !lower.includes("court") && !lower.includes("delhi") && !lower.includes("state")) {
-    missingInfo.push("Territorial jurisdiction details are missing. Confirm appropriate forum based on place of occurrence or residence.");
+    missingInfo.push("The city, state, or court location is missing. This is needed to confirm which court is allowed to hear the case.");
   }
   if (!lower.includes("notice") && (lower.includes("cheque") || lower.includes("contract") || lower.includes("dispute"))) {
-    missingInfo.push("Statutory demand or pre-litigation notice status not stated. Check mandatory notice requirements (e.g. 30 days under Sec 138 NI Act or commercial dispute mediation).");
+    missingInfo.push("It is not clear whether a formal written warning/notice was sent first. Some cases require this before filing (for example, 30 days for cheque bounce cases under Section 138 NI Act).");
   }
 
   // Safety net: cross-examination must never render empty. If no pattern
@@ -476,18 +476,18 @@ export async function generateCourtroomPrepBrief(input: {
     crossExam.push({
       targetWitness: "Opposite Party Witness",
       question:
-        "Is it correct that the facts you now assert differ from your earlier written statement or notice reply on material particulars?",
-      purpose: "Confront witness with prior contradictions to shake credibility.",
+        "What you are saying today is different from what you wrote earlier in your reply or statement — which version is true?",
+      purpose: "To show the witness changed their story, which makes their testimony less trustworthy.",
       statutoryBasis:
-        "Section 148 BSA (Cross-examination as to previous statements in writing)",
+        "Section 148 BSA (questioning a witness about earlier written statements)",
     });
     crossExam.push({
       targetWitness: "Opposite Party Witness",
       question:
-        "Admit or deny: the key document you rely on was never disclosed to our side before filing, and no statutory pre-suit notice was served?",
+        "Yes or no: you never shared this key document with us before the case was filed, and you never sent a formal warning notice either?",
       purpose:
-        "Establish suppression of documents and non-compliance with mandatory notice procedure.",
-      statutoryBasis: "Order XI CPC (Discovery); Section 148 BSA; Limitation Act, 1963",
+        "To show important papers were held back and required notice steps were skipped.",
+      statutoryBasis: "Order XI CPC (sharing documents); Section 148 BSA; Limitation Act, 1963",
     });
   }
 
