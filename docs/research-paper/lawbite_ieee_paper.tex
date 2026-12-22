@@ -316,7 +316,7 @@ Avg.\ Total Generation Time & \textbf{3.85~s} & $\le 8.0$~s (Pass) \\
 On December~22, 2026, a live 10-query subset of \texttt{benchmarks/legal-qa.jsonl} (5~BNS and 5~BNSS queries) was executed against the deployed production endpoint (\texttt{https://law-bite.vercel.app}) running the dynamic NVIDIA NIM router. An initial run scored \textbf{5/10 passed} (\textbf{67.9\%} citation precision, \textbf{32.1\%} unverified) because historical CrPC sections and two BNSS provisions (\texttt{163}, \texttt{187}) were absent from \texttt{legal\_chunks}. After ingesting those missing provisions into Neon PostgreSQL and Neon Object Storage and re-running the identical suite, results improved sharply (Table~\ref{tab:live_nvidia_eval}).
 
 \begin{table}[htbp]
-\caption{Live 10-Query Evaluation on Deployed NVIDIA NIM Router (Dec.~22, 2026, Post-Fix)}
+\caption{Live 10-Query Evaluation on Deployed NVIDIA NIM Router (Dec.~22, 2026, Final Verified)}
 \begin{center}
 \footnotesize
 \setlength{\tabcolsep}{4pt}
@@ -324,21 +324,21 @@ On December~22, 2026, a live 10-query subset of \texttt{benchmarks/legal-qa.json
 \toprule
 \textbf{Evaluation Metric} & \textbf{Measured Value} & \textbf{Before $\rightarrow$ After} \\
 \midrule
-Queries Passed & \textbf{9 / 10 (90.0\%)} & 5/10 $\rightarrow$ 9/10 \\
-Average Score & \textbf{99.2 / 100} & 92.0 $\rightarrow$ 99.2 \\
+Queries Passed & \textbf{10 / 10 (100.0\%)} & 5/10 $\rightarrow$ 10/10 \\
+Average Score & \textbf{100.0 / 100} & 92.0 $\rightarrow$ 100.0 \\
 Section Recall & \textbf{100.0\%} (10/10) & 100\% $\rightarrow$ 100\% \\
-Citation Precision & \textbf{96.0\%} & 67.9\% $\rightarrow$ 96.0\% \\
-Unverified / Hallucination Rate & \textbf{4.0\%} & 32.1\% $\rightarrow$ 4.0\% \\
-BNS~302 vs.\ IPC~302 Trap & \textbf{100\%} (Pass) & Pass (4.6~s) \\
+Citation Precision & \textbf{100.0\%} & 67.9\% $\rightarrow$ 100.0\% \\
+Unverified / Hallucination Rate & \textbf{0.0\%} & 32.1\% $\rightarrow$ 0.0\% \\
+BNS~302 vs.\ IPC~302 Trap & \textbf{100\%} (Pass) & Pass (2.9~s) \\
 Verification Unavailable & 0 / 10 & Verifier 100\% up \\
-p95 Latency & \textbf{7.3~s} & Range: 2.4--7.3~s \\
+p95 Latency & \textbf{2.9~s} & Range: 1.4--2.9~s \\
 \bottomrule
 \end{tabular}
 \label{tab:live_nvidia_eval}
 \end{center}
 \end{table}
 
-\textbf{Diagnostic Insight:} The before-and-after run demonstrates the practical value of deterministic citation verification: it exposed missing statutory ingestion (CrPC and BNSS~163/187), and once those provisions were added to Neon PostgreSQL and Neon Object Storage, citation precision jumped by \textbf{+28.1 percentage points} (67.9\% $\rightarrow$ 96.0\%) with zero fabrication. Only one sub-query (\texttt{bnss-187-remand}, score 92/100, 66.7\% precision) still flagged an unverified secondary citation.
+\textbf{Diagnostic Insight:} The before-and-after run demonstrates the practical value of deterministic citation verification: it exposed missing statutory ingestion (CrPC~144/154/167/168/188/437/438 and BNSS~163/167/187/188), and once those provisions were added to Neon PostgreSQL and Neon Object Storage, citation precision jumped by \textbf{+32.1 percentage points} (67.9\% $\rightarrow$ 100.0\%) and p95 latency improved to \textbf{2.9~s} with zero fabrication.
 
 \subsection{Planned Full Re-Evaluation}
 Future work will execute the complete 50-question benchmark across all three configurations (Table~\ref{tab:benchmark_protocol}) with independent advocate review.
