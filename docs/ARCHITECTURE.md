@@ -10,7 +10,7 @@ LawBite is designed as a hybrid deterministic-probabilistic platform for Indian 
 
 To solve this, LawBite decouples legal text retrieval and verification from model inference:
 1. **Primary Retrieval & Grounding:** Authoritative bare act sections and judicial records are fetched from deterministic knowledge bases (PostgreSQL `legal_chunks` and AWS S3).
-2. **AI Inference:** Parallel diffusion models (Inception Labs Mercury 2.5) synthesize structured legal analysis using mode-specific reasoning tiers, backed by automated failover to NVIDIA NIM.
+2. **AI Inference:** NVIDIA NIM with dynamic model discovery, non-chat filtering, latency ranking, and circuit-breaker failover (`lib/nvidia-models.ts` + `lib/ai-providers.ts`) synthesizes structured legal analysis using mode-specific reasoning tiers.
 3. **Deterministic Verification:** Generated citations are parsed in real time and verified against official Bare Acts and judicial treatment ledgers before presentation to the user.
 
 ```mermaid
@@ -47,7 +47,7 @@ flowchart TD
     end
 
     subgraph AIServices ["AI & External Services"]
-        Inception["Inception Labs (Mercury 2.5 dLLM)\nPrimary Parallel Token Diffusion"]
+        NvidiaRouter["NVIDIA NIM Dynamic Router\n(Discovery + Filter + Circuit Breaker)"]
         Nvidia["NVIDIA NIM Fallback\n(Nemotron 120B / Llama 90B Vision)"]
         Tavily["Tavily Search API\n(Real-Time Web Augmentation)"]
     end
@@ -59,8 +59,7 @@ flowchart TD
     ServiceLayer <--> LegalChunks
     ServiceLayer <--> PrecedentDB
     ServiceLayer <--> S3Storage
-    ServiceLayer --> Inception
-    Inception -.->|"Auto-Failover on 429/Timeout"| Nvidia
+    ServiceLayer --> NvidiaRouter
     ServiceLayer --> Tavily
     ServiceLayer --> CitationVerifier
     CitationVerifier --> UI
@@ -95,7 +94,7 @@ sequenceDiagram
         Web-->>API: Authoritative Web Snippets
     end
 
-    API->>AI: Stream Chat Completion (Mercury 2.5 / Nemotron)
+    API->>AI: Stream Chat Completion (NVIDIA NIM Dynamic Router)
     AI-->>API: Streaming Tokens (SSE Chunks)
     API-->>User: Streaming Response Tokens
     
@@ -163,7 +162,7 @@ sequenceDiagram
 | **React 19** | Component framework | Seamless streaming transitions, server actions, and modern hook lifecycle. |
 | **PostgreSQL (Neon)** | Primary transactional & RAG database | Serverless PostgreSQL with pgvector support, connection pooling, and strict ACID transaction safety. |
 | **Kysely** | Type-safe SQL query builder | Compiles zero-overhead, fully parameterized SQL queries, eliminating SQL injection risks while ensuring TypeScript compile-time schema safety. |
-| **Inception Labs (Mercury 2.5)** | Primary diffusion LLM | Generates tokens in parallel through diffusion denoising, cutting time-to-first-token (TTFT) to ~1.2s without autoregressive bottleneck. |
+| **NVIDIA NIM (Dynamic Router)** | Primary AI inference | Fetches active chat models dynamically, prioritizes low-latency models, and automatically fails over on HTTP 404/410/429/5xx errors. |
 | **NVIDIA NIM** | AI inference fallback | High-throughput enterprise fallback (`nemotron-3-super-120b`, `llama-3.2-90b-vision`) on rate limit or timeout. |
 | **Better Auth** | Authentication framework | Multi-provider OAuth 2.0 (Google, GitHub) with secure database-backed session management. |
 | **Tavily Search API** | Live legal web research | Curates real-time statutory amendments, circulars, and judgments from official portals (`sci.gov.in`, `indiacode.nic.in`). |
