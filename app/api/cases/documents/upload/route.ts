@@ -96,7 +96,9 @@ export async function POST(request: NextRequest) {
     // Attempt S3 upload if configured
     if (process.env.AWS_ACCESS_KEY_ID && process.env.AWS_SECRET_ACCESS_KEY) {
       try {
-        await s3Client.send(
+        await (
+          s3Client as unknown as { send(command: unknown): Promise<unknown> }
+        ).send(
           new PutObjectCommand({
             Bucket: S3_BUCKET,
             Key: key,

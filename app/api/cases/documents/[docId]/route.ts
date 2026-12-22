@@ -79,12 +79,19 @@ export async function GET(
       const key = parsedUrl.pathname.replace(/^\/+/, "");
 
       try {
-        const s3Res = await s3Client.send(
+        const s3Res = (await (
+          s3Client as unknown as {
+            send(command: unknown): Promise<{
+              Body?: { transformToByteArray: () => Promise<Uint8Array> };
+              ContentType?: string;
+            }>;
+          }
+        ).send(
           new GetObjectCommand({
             Bucket: S3_BUCKET,
             Key: key,
           }),
-        );
+        ));
 
         if (!s3Res.Body) {
           return NextResponse.json({ error: "Empty S3 document" }, { status: 502 });

@@ -24,9 +24,9 @@ const AWS_ACCESS_KEY_ID = process.env.AWS_ACCESS_KEY_ID?.trim();
 const AWS_SECRET_ACCESS_KEY = process.env.AWS_SECRET_ACCESS_KEY?.trim();
 export const S3_BUCKET = process.env.S3_BUCKET_NAME?.trim() || "uploads";
 
-export const s3Client =
+export const s3Client: { send(command: unknown): Promise<unknown> } | null =
   AWS_ACCESS_KEY_ID && AWS_SECRET_ACCESS_KEY
-    ? new S3Client({
+    ? (new S3Client({
         region: AWS_REGION,
         ...(AWS_ENDPOINT_URL_S3
           ? { endpoint: AWS_ENDPOINT_URL_S3, forcePathStyle: true }
@@ -35,7 +35,7 @@ export const s3Client =
           accessKeyId: AWS_ACCESS_KEY_ID,
           secretAccessKey: AWS_SECRET_ACCESS_KEY,
         },
-      })
+      }) as unknown as { send(command: unknown): Promise<unknown> })
     : null;
 
 // In-memory LRU cache
