@@ -1,3 +1,13 @@
+import {
+  buildCandidateChain,
+  buildProviderPayload,
+  ensureReasoningBudget,
+  getProvider,
+  getProviderApiKey,
+  isProviderConfigured,
+  isRetryableProviderStatus,
+} from "@/lib/ai-providers";
+
 /**
  * Advanced Contract Risk Analyzer for Indian Legal Context
  *
@@ -66,6 +76,7 @@ export interface ContractAnalysisReport {
   recommendedActions: string[];
   legalDisclaimer: string;
   analyzedAt: string;
+  analysisMethod?: "hybrid" | "regex";
 }
 
 export const LEGAL_DISCLAIMER =
@@ -613,5 +624,286 @@ function _analyzeContractImpl(
     recommendedActions,
     legalDisclaimer: LEGAL_DISCLAIMER,
     analyzedAt: new Date().toISOString(),
+    analysisMethod: "regex",
+  };
+}
+
+const VALID_SEVERITIES = new Set<RiskSeverity>(["Critical", "High", "Medium", "Low"]);
+const VALID_ISSUE_TYPES = new Set<IssueType>([
+  "risky_clause",
+  "missing_clause",
+  "ambiguous_clause",
+  "unfair_clause",
+]);
+
+interface AIReviewPayload {
+  falsePositiveIds?: string[];
+  additionalRisks?: Array<{
+    clauseTitle?: string;
+    clauseText?: string;
+    issueType?: string;
+    severity?: string;
+    riskExplanation?: string;
+    suggestedWording?: string;
+    indianLawGrounding?: {
+      statute?: string;
+      section?: string;
+      principle?: string;
+      citationUrl?: string;
+    };
+  }>;
+  additionalMissingClauses?: Array<{
+    clauseName?: string;
+    importance?: string;
+    explanation?: string;
+    standardSampleClause?: string;
+  }>;
+  executiveSummary?: string;
+  recommendedActions?: string[];
+}
+
+function extractJsonObject(raw: string): AIReviewPayload | null {
+  const trimmed = raw.trim();
+  const fenced = trimmed.match(/```(?:json)?\s*([\s\S]*?)```/i);
+  const candidate = fenced ? fenced[1].trim() : trimmed;
+  const start = candidate.indexOf("{");
+  const end = candidate.lastIndexOf("}");
+  if (start === -1 || end === -1 || end <= start) return null;
+  try {
+    return JSON.parse(candidate.slice(start, end + 1)) as AIReviewPayload;
+  } catch {
+    return null;
+  }
+}
+
+async function callAIForContractReview(
+  contractText: string,
+  baseline: ContractAnalysisReport,
+): Promise<AIReviewPayload | null> {
+  const chain = buildCandidateChain({}).filter((m) => isProviderConfigured(m.provider));
+  if (chain.length === 0) return null;
+
+  const snippet = contractText.length > 18_000 ? contractText.slice(0, 18_000) : contractText;
+  const baselineSummary = {
+    contractType: baseline.contractType,
+    flaggedRisks: baseline.identifiedRisks.map((r) => ({
+      id: r.id,
+      clauseTitle: r.clauseTitle,
+      severity: r.severity,
+      clauseText: r.clauseText.slice(0, 200),
+    })),
+    missingClauses: baseline.missingClauses.map((m) => m.clauseName),
+  };
+
+  const systemPrompt = [
+    "You are an Indian contract law risk reviewer.",
+    "Given a contract and a regex baseline report, return ONLY a valid JSON object (no markdown prose) with:",
+    "- falsePositiveIds: string[] — IDs from baseline.flaggedRisks that are false positives in context (e.g. negated or standard carve-outs). Empty array if none.",
+    "- additionalRisks: array of NEW risky, unfair, or ambiguous clauses NOT already caught by baseline.flaggedRisks. Each item: { clauseTitle, clauseText, issueType ('risky_clause'|'missing_clause'|'ambiguous_clause'|'unfair_clause'), severity ('Critical'|'High'|'Medium'|'Low'), riskExplanation, suggestedWording, indianLawGrounding?: { statute, section, principle, citationUrl } }.",
+    "- additionalMissingClauses: array of NEW important missing clauses NOT in baseline.missingClauses. Each item: { clauseName, importance ('Essential'|'Recommended'), explanation, standardSampleClause }.",
+    "- executiveSummary: concise 2-3 sentence summary of overall contract risk under Indian law.",
+    "- recommendedActions: string[] (max 5 actionable items).",
+  ].join("\n");
+
+  const userPrompt = `Baseline report:\n${JSON.stringify(baselineSummary)}\n\nContract text:\n${snippet}`;
+
+  for (const model of chain) {
+    const provider = getProvider(model.provider);
+    const apiKey = getProviderApiKey(model.provider);
+    if (!apiKey) continue;
+
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 15_000);
+
+    try {
+      const payload = buildProviderPayload(model, {
+        messages: [
+          { role: "system", content: systemPrompt },
+          { role: "user", content: userPrompt },
+        ],
+        maxTokens: ensureReasoningBudget(model, 4_096),
+        temperature: 0.2,
+        stream: false,
+        reasoningEffort: "low",
+      });
+
+      const res = await fetch(provider.baseUrl, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${apiKey}`,
+        },
+        body: JSON.stringify(payload),
+        signal: controller.signal,
+      });
+
+      if (!res.ok) {
+        if (isRetryableProviderStatus(res.status)) continue;
+        console.warn(`[ContractAnalyzer] ${model.id} returned ${res.status}`);
+        return null;
+      }
+
+      const data = await res.json();
+      const content: unknown = data?.choices?.[0]?.message?.content;
+      if (typeof content !== "string" || !content.trim()) continue;
+
+      const parsed = extractJsonObject(content);
+      if (parsed) return parsed;
+    } catch (err) {
+      console.warn(
+        `[ContractAnalyzer] ${model.id} failed:`,
+        err instanceof Error ? err.message : String(err),
+      );
+      continue;
+    } finally {
+      clearTimeout(timer);
+    }
+  }
+
+  return null;
+}
+
+function computeRiskCountsAndScore(
+  identifiedRisks: ClauseRiskItem[],
+  missingCount: number,
+) {
+  let criticalCount = 0;
+  let highCount = 0;
+  let mediumCount = 0;
+  let lowCount = 0;
+
+  for (const r of identifiedRisks) {
+    if (r.severity === "Critical") criticalCount++;
+    else if (r.severity === "High") highCount++;
+    else if (r.severity === "Medium") mediumCount++;
+    else if (r.severity === "Low") lowCount++;
+  }
+
+  const overallRiskScore = Math.min(
+    100,
+    criticalCount * 30 + highCount * 18 + mediumCount * 8 + lowCount * 4 + missingCount * 5,
+  );
+
+  return {
+    overallRiskScore,
+    riskSummary: {
+      criticalCount,
+      highCount,
+      mediumCount,
+      lowCount,
+      totalIssues: identifiedRisks.length,
+    },
+  };
+}
+
+/**
+ * Hybrid contract risk analyzer: runs the deterministic regex baseline first,
+ * then layers an LLM review on top to drop false positives and catch paraphrased
+ * or nuanced risks. Falls back cleanly to the regex baseline if AI is unavailable.
+ */
+export async function analyzeContractWithAI(
+  contractTextInput: string | { contractText: string; contractTitle?: string; contractType?: ContractType },
+  options?: { contractTitle?: string; contractType?: ContractType },
+): Promise<ContractAnalysisReport> {
+  const baseline = analyzeContract(contractTextInput, options);
+  const text =
+    typeof contractTextInput === "object" && contractTextInput !== null
+      ? contractTextInput.contractText || ""
+      : contractTextInput;
+
+  const ai = await callAIForContractReview(text.trim(), baseline);
+  if (!ai) {
+    return baseline;
+  }
+
+  // 1. Remove confirmed false positives from regex baseline
+  const fpIds = new Set(Array.isArray(ai.falsePositiveIds) ? ai.falsePositiveIds : []);
+  const identifiedRisks: ClauseRiskItem[] = baseline.identifiedRisks.filter(
+    (r) => !fpIds.has(r.id),
+  );
+  const seenTitles = new Set(identifiedRisks.map((r) => r.clauseTitle.toLowerCase()));
+
+  // 2. Append new AI-detected risks
+  if (Array.isArray(ai.additionalRisks)) {
+    ai.additionalRisks.forEach((item, idx) => {
+      const title = typeof item?.clauseTitle === "string" ? item.clauseTitle.trim() : "";
+      if (!title || seenTitles.has(title.toLowerCase())) return;
+      seenTitles.add(title.toLowerCase());
+
+      const severity: RiskSeverity = VALID_SEVERITIES.has(item.severity as RiskSeverity)
+        ? (item.severity as RiskSeverity)
+        : "Medium";
+      const issueType: IssueType = VALID_ISSUE_TYPES.has(item.issueType as IssueType)
+        ? (item.issueType as IssueType)
+        : "risky_clause";
+
+      const law = item.indianLawGrounding;
+      identifiedRisks.push({
+        id: `ai-risk-${idx + 1}`,
+        clauseTitle: title,
+        clauseText:
+          typeof item.clauseText === "string"
+            ? item.clauseText.slice(0, 400)
+            : "",
+        issueType,
+        severity,
+        riskExplanation:
+          typeof item.riskExplanation === "string" ? item.riskExplanation : "",
+        suggestedWording:
+          typeof item.suggestedWording === "string" ? item.suggestedWording : "",
+        indianLawGrounding:
+          law && typeof law.statute === "string" && typeof law.section === "string"
+            ? {
+                statute: law.statute,
+                section: law.section,
+                principle: typeof law.principle === "string" ? law.principle : "",
+                citationUrl: typeof law.citationUrl === "string" ? law.citationUrl : "",
+              }
+            : undefined,
+      });
+    });
+  }
+
+  // 3. Append new missing clauses
+  const missingClauses: MissingClauseItem[] = [...baseline.missingClauses];
+  const seenMissing = new Set(missingClauses.map((m) => m.clauseName.toLowerCase()));
+  if (Array.isArray(ai.additionalMissingClauses)) {
+    for (const m of ai.additionalMissingClauses) {
+      const name = typeof m?.clauseName === "string" ? m.clauseName.trim() : "";
+      if (!name || seenMissing.has(name.toLowerCase())) continue;
+      seenMissing.add(name.toLowerCase());
+      missingClauses.push({
+        clauseName: name,
+        importance: m.importance === "Essential" ? "Essential" : "Recommended",
+        explanation: typeof m.explanation === "string" ? m.explanation : "",
+        standardSampleClause:
+          typeof m.standardSampleClause === "string" ? m.standardSampleClause : "",
+      });
+    }
+  }
+
+  // 4. Recompute score & summary
+  const { overallRiskScore, riskSummary } = computeRiskCountsAndScore(
+    identifiedRisks,
+    missingClauses.length,
+  );
+
+  const recommendedActions =
+    Array.isArray(ai.recommendedActions) && ai.recommendedActions.length > 0
+      ? ai.recommendedActions.filter((a): a is string => typeof a === "string").slice(0, 5)
+      : baseline.recommendedActions;
+
+  return {
+    ...baseline,
+    overallRiskScore,
+    riskSummary,
+    executiveSummary:
+      typeof ai.executiveSummary === "string" && ai.executiveSummary.trim()
+        ? ai.executiveSummary.trim()
+        : baseline.executiveSummary,
+    identifiedRisks,
+    missingClauses,
+    recommendedActions,
+    analysisMethod: "hybrid",
   };
 }

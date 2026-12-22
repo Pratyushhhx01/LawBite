@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { auth } from "@/lib/auth";
-import { analyzeContract } from "@/lib/contract-analyzer";
+import { analyzeContractWithAI } from "@/lib/contract-analyzer";
 import { MatterService } from "@/lib/matter-service";
 
 async function getSessionUser(request: NextRequest) {
@@ -21,7 +21,7 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    const report = analyzeContract(contractText, {
+    const report = await analyzeContractWithAI(contractText, {
       contractTitle: body?.contractTitle || body?.title,
       contractType: body?.contractType,
     });
