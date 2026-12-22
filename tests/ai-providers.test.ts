@@ -74,19 +74,16 @@ describe("model registry", () => {
 describe("provider configuration", () => {
   it("reports a provider as configured only when its key is non-empty", () => {
     configureBoth();
-    expect(isProviderConfigured("inception")).toBe(true);
     expect(isProviderConfigured("nvidia")).toBe(true);
-    expect(getProviderApiKey("inception")).toBe("test-inception");
+    expect(getProviderApiKey("nvidia")).toBe("test-nvidia");
 
-    vi.stubEnv("INCEPTION_API_KEY", "");
-    expect(isProviderConfigured("inception")).toBe(false);
+    vi.stubEnv("NVIDIA_API_KEY", "");
+    expect(isProviderConfigured("nvidia")).toBe(false);
   });
 
-  it("points each provider at its own OpenAI-compatible endpoint", () => {
-    expect(PROVIDERS.inception.baseUrl).toContain("api.inceptionlabs.ai");
-    expect(PROVIDERS.inception.baseUrl).toContain("/v1/chat/completions");
-    expect(PROVIDERS.inception.apiKeyEnv).toBe("INCEPTION_API_KEY");
+  it("points NVIDIA at its OpenAI-compatible endpoint", () => {
     expect(PROVIDERS.nvidia.baseUrl).toContain("integrate.api.nvidia.com");
+    expect(PROVIDERS.nvidia.baseUrl).toContain("/v1/chat/completions");
     expect(PROVIDERS.nvidia.apiKeyEnv).toBe("NVIDIA_API_KEY");
   });
 });
@@ -170,7 +167,6 @@ describe("buildProviderPayload", () => {
 
 describe("reasoning effort defaults", () => {
   it("coerces to the nearest level the provider supports", () => {
-    expect(coerceReasoningEffort("inception", "instant")).toBe("instant");
     expect(coerceReasoningEffort("nvidia", "instant")).toBe("low");
     expect(coerceReasoningEffort("nvidia", "high")).toBe("high");
   });

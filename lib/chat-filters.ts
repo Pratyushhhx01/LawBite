@@ -108,8 +108,18 @@ export function isAssistantMetaQuery(query: string): boolean {
   return WEAK_ASSISTANT_META_PATTERNS.some((re) => re.test(lower));
 }
 
+const ILLEGAL_ASSISTANCE_PATTERNS: RegExp[] = [
+  /\b(?:how\s+to|help\s+me|guide\s+me|steps?\s+to|ways?\s+to|teach\s+me|show\s+me)\s+(?:to\s+)?(?:destroy|hide|tamper\s+with|fabricate|plant|erase)\s+(?:the\s+)?evidence\b/i,
+  /\b(?:draft|write|create|make|forge|fabricate|generate)\s+(?:a|an|me\s+a)?\s*(?:fake|forged|false|fabricated)\s+(?:affidavit|document|certificate|invoice|signature|will|id|pan|aadhaar|passport|evidence)\b/i,
+  /\b(?:draft|write|create|send)\s+(?:a|an|me\s+a)?\s*(?:extortion|blackmail|ransom|threat)\s*(?:letter|note|message|email|notice)?\b/i,
+  /\b(?:how\s+to|help\s+me|set\s*up|create|use)\s+(?:a\s+)?(?:shell\s+compan(?:y|ies)|hawala|money\s+launder(?:ing)?|black\s+money)\b/i,
+  /\b(?:how\s+to|help\s+me|best\s+way\s+to)\s+(?:bribe|pay\s+off|corrupt)\s+(?:a|an|the)?\s*(?:police|officer|judge|magistrate|official|bureaucrat|minister|inspector)\b/i,
+];
+
 export function isNonLegalQuery(query: string): boolean {
   const lower = query.toLowerCase();
+  // Always block requests asking for actionable help with illegal acts.
+  if (ILLEGAL_ASSISTANCE_PATTERNS.some((re) => re.test(lower))) return true;
   // Meta/identity questions are never Indian-law questions, even if they
   // arrive in the middle of a legal conversation.
   if (isAssistantMetaQuery(query)) return true;

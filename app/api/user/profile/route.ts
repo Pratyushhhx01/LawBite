@@ -64,7 +64,10 @@ export async function PUT(request: NextRequest) {
         }),
       );
 
-      imageUrl = `https://${S3_BUCKET}.s3.${process.env.AWS_REGION || "ap-south-1"}.amazonaws.com/${key}`;
+      const endpoint = process.env.AWS_ENDPOINT_URL_S3?.trim().replace(/\/$/, "");
+      imageUrl = endpoint
+        ? `${endpoint}/${S3_BUCKET}/${key}`
+        : `https://${S3_BUCKET}.s3.${process.env.AWS_REGION || "us-east-1"}.amazonaws.com/${key}`;
     }
 
     const updateData: Record<string, string> = {};
