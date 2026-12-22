@@ -52,3 +52,4 @@ dev-error.log
 dev-server.log
 
 __pycache__/
+.neon

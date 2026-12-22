@@ -18,15 +18,19 @@ import {
 
 const KB_ROOT = join(process.cwd(), "knowledge-base");
 
-const AWS_REGION = process.env.AWS_REGION || "ap-south-1";
+const AWS_REGION = process.env.AWS_REGION || "us-east-1";
+const AWS_ENDPOINT_URL_S3 = process.env.AWS_ENDPOINT_URL_S3?.trim();
 const AWS_ACCESS_KEY_ID = process.env.AWS_ACCESS_KEY_ID?.trim();
 const AWS_SECRET_ACCESS_KEY = process.env.AWS_SECRET_ACCESS_KEY?.trim();
-export const S3_BUCKET = process.env.S3_BUCKET_NAME?.trim() || "lawbite-app-storage";
+export const S3_BUCKET = process.env.S3_BUCKET_NAME?.trim() || "uploads";
 
 export const s3Client =
   AWS_ACCESS_KEY_ID && AWS_SECRET_ACCESS_KEY
     ? new S3Client({
         region: AWS_REGION,
+        ...(AWS_ENDPOINT_URL_S3
+          ? { endpoint: AWS_ENDPOINT_URL_S3, forcePathStyle: true }
+          : {}),
         credentials: {
           accessKeyId: AWS_ACCESS_KEY_ID,
           secretAccessKey: AWS_SECRET_ACCESS_KEY,

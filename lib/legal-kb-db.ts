@@ -30,12 +30,7 @@ export function getCanonicalActIds(actId: string): string[] {
     "indian-penal-code": ["indian-penal-code", "ipc"],
     bns: ["bharatiya-nyaya-sanhita", "bns"],
     "bharatiya-nyaya-sanhita": ["bharatiya-nyaya-sanhita", "bns"],
-    crpc: [
-      "code-of-criminal-procedure",
-      "crpc",
-      "bharatiya-nagarik-suraksha-sanhita",
-      "bharatiya-nagrik-suraksha-sanhita",
-    ],
+    crpc: ["code-of-criminal-procedure", "crpc"],
     "code-of-criminal-procedure": ["code-of-criminal-procedure", "crpc"],
     bnss: [
       "bharatiya-nagarik-suraksha-sanhita",
@@ -43,8 +38,8 @@ export function getCanonicalActIds(actId: string): string[] {
       "bnss",
     ],
     "bharatiya-nagrik-suraksha-sanhita": [
-      "bharatiya-nagarik-suraksha-sanhita",
       "bharatiya-nagrik-suraksha-sanhita",
+      "bharatiya-nagarik-suraksha-sanhita",
       "bnss",
     ],
     "bharatiya-nagarik-suraksha-sanhita": [
