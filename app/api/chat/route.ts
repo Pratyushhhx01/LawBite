@@ -41,7 +41,7 @@ import {
   type CitationPayload,
 } from "@/lib/response-citations";
 import {
-  buildCandidateChain,
+  buildDynamicCandidateChain,
   buildProviderPayload,
   ensureReasoningBudget,
   getModel,
@@ -1229,11 +1229,10 @@ export async function POST(request: NextRequest) {
       }
     }
 
-    if (!isProviderConfigured("inception") && !isProviderConfigured("nvidia")) {
+    if (!isProviderConfigured("nvidia")) {
       return Response.json(
         {
-          error:
-            "No AI provider is configured. Set INCEPTION_API_KEY (default) or NVIDIA_API_KEY (fallback).",
+          error: "No AI provider is configured. Set NVIDIA_API_KEY.",
         },
         { status: 500 },
       );
@@ -1655,11 +1654,11 @@ export async function POST(request: NextRequest) {
     // the 11B vision model. Image attachments still route to vision.
     const needsVision = hasMultimodalContent;
 
-    // Resolve the request into an ordered failover chain: the requested model
-    // first (the chat client sends none, so this is the default Mercury 2.5),
-    // then its provider siblings, then the other provider — so an Inception
-    // outage degrades to NVIDIA automatically.
-    const modelsToTry = buildCandidateChain({
+    // Resolve the request into a health-ordered dynamic NVIDIA failover chain:
+    // curated fast models first, then newly discovered lightweight chat models
+    // from NVIDIA `/v1/models` (cached 6h). Retired or slow models are skipped
+    // automatically via the circuit breaker.
+    const modelsToTry = await buildDynamicCandidateChain({
       requestedModelId: rawModelId,
       needsVision,
     });

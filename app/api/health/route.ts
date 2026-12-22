@@ -53,7 +53,7 @@ export async function GET() {
   const checks = {
     database: database.ok,
     auth: configured("BETTER_AUTH_SECRET") && configured("BETTER_AUTH_URL"),
-    aiProvider: configured("INCEPTION_API_KEY") || configured("NVIDIA_API_KEY"),
+    aiProvider: configured("NVIDIA_API_KEY"),
     knowledgeBase: configured("S3_BUCKET_NAME") && configured("AWS_REGION"),
     webSearch: configured("TAVILY_API_KEY"),
   };

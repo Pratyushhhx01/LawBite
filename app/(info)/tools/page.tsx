@@ -262,7 +262,7 @@ export default function ToolsPage() {
       <section>
         <h2 className="text-xl font-semibold text-white">AI Capabilities & Research Tools</h2>
         <p className="mt-3 text-white/60">
-          Powered by Inception Mercury 2.5 dLLM with deterministic statutory verification across 157+ Bare Acts.
+          Powered by NVIDIA NIM with dynamic model failover and deterministic statutory verification across 157+ Bare Acts.
         </p>
         <div className="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
           {aiFeatures.map((feature) => (

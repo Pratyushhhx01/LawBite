@@ -23,7 +23,7 @@
   <img src="https://img.shields.io/badge/React-19-blue.svg" alt="React 19" />
   <img src="https://img.shields.io/badge/TypeScript-5.0-blue.svg" alt="TypeScript 5" />
   <img src="https://img.shields.io/badge/Database-PostgreSQL%20(Neon)-00E599.svg" alt="Neon PostgreSQL" />
-  <img src="https://img.shields.io/badge/Primary%20AI-Inception%20Mercury%202.5%20dLLM-orange.svg" alt="Inception Mercury 2.5" />
+  <img src="https://img.shields.io/badge/Primary%20AI-NVIDIA%20NIM%20Dynamic%20Router-76B900.svg" alt="NVIDIA NIM Dynamic Router" />
   <img src="https://img.shields.io/badge/Fallback%20AI-NVIDIA%20NIM-76B900.svg" alt="NVIDIA NIM" />
   <img src="https://img.shields.io/badge/License-MIT-green.svg" alt="MIT License" />
 </p>
@@ -60,7 +60,7 @@
 
 ## 🏛️ Executive Summary
 
-**LawBite** is an advanced legal-tech platform tailored specifically to the statutory complexities, procedural codes, and judicial jurisprudence of India. Built upon **Next.js 16 (App Router)**, **React 19**, and **Neon Serverless PostgreSQL**, LawBite combines non-autoregressive **Diffusion Language Modeling (Inception Mercury 2.5 dLLM)** with deterministic statutory validation designed to significantly reduce unsupported AI-generated claims through retrieval grounding and citation verification.
+**LawBite** is an advanced legal-tech platform tailored specifically to the statutory complexities, procedural codes, and judicial jurisprudence of India. Built upon **Next.js 16 (App Router)**, **React 19**, and **Neon Serverless PostgreSQL**, LawBite combines **NVIDIA NIM with dynamic model discovery and circuit-breaker failover** with deterministic statutory validation designed to significantly reduce unsupported AI-generated claims through retrieval grounding and citation verification.
 
 Unlike general-purpose conversational LLMs that fabricate section numbers or confuse pre- and post-2024 Indian criminal enactments, LawBite grounds every response in an authoritative corpus of **157+ Indian Bare Acts** and real Supreme Court / High Court precedents, offering an integrated suite for litigation preparation, transactional contract analysis, and matter lifecycle management.
 
@@ -97,7 +97,7 @@ LawBite delivers 19 integrated feature modules designed for advocates, corporate
 | **8. Document Comparison Engine** | Side-by-side contract revision redlining with risk escalation metrics and statutory exposure analysis | ✅ Production |
 | **9. Courtroom Preparation Mode** | Witness cross-examination strategies, impeachment traps using contradictory exhibits, and judicial preference summaries | ✅ Production |
 | **10. Statutory Amendment Tracker** | Historical enactment timelines, official gazette notifications, and enforcement status across Indian central statutes | ✅ Production |
-| **11. Inception Mercury 2.5 dLLM** | Parallel token diffusion model with mode-aware reasoning tiers (`instant`, `low`, `medium`) | ✅ Production |
+| **11. NVIDIA NIM Dynamic Router** | Cached model discovery, non-chat filtering, latency ranking, and circuit-breaker failover | ✅ Production |
 | **12. NVIDIA NIM Failover** | Automatic zero-downtime failover to Meta Llama 3.3 70B Instruct / Nemotron on API rate-limits or timeouts | ✅ Production |
 | **13. AI Lawyer Adaptive Intake** | Procedural step-by-step case intake that interrogates facts one question at a time before rendering legal opinions | ✅ Production |
 | **14. Deep Analysis Mode** | Structured 10–12 point comprehensive legal analysis with statutory tables and procedural roadmaps | ✅ Production |
@@ -167,7 +167,7 @@ flowchart TD
     end
 
     subgraph AI["AI Inference & Search Tier"]
-        Inception["Inception Labs: Mercury 2.5 dLLM\n(Diffusion Tokens, Reasoning Tiers)"]
+        Nvidia["NVIDIA NIM Dynamic Router\n(Discovery, Fast Filter, Circuit Breaker)"]
         Nvidia["NVIDIA NIM Fallback\n(Llama 3.3 70B Instruct)"]
         Tavily["Tavily Legal Web Search"]
     end
@@ -182,8 +182,7 @@ flowchart TD
     ChatRoute <-->|"Section Lookup"| S3Storage
     ChatRoute <-->|"Web Search"| Tavily
 
-    ChatRoute -->|"1. Primary Stream"| Inception
-    Inception -.->|"Failover on 429/5xx"| Nvidia
+    ChatRoute -->|"1. Dynamic Route + Failover"| Nvidia
     
     ChatRoute --> CitationEngine
     CitationEngine <-->|"Verify Statutory Text"| S3Storage
@@ -261,7 +260,7 @@ LawBite offers distinct technical advantages compared to other Indian legal AI s
 
 | Capability | LawBite | Juris AI | Niyam AI | LawSarathi | MikeAI | CaseMine Amicus |
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: |
-| **Primary AI Engine** | **Inception Mercury 2.5 dLLM** | OpenAI GPT-4o | Anthropic Claude 3.5 | OpenAI GPT-4o mini | Proprietary / Fine-tuned | Custom Search + LLM |
+| **Primary AI Engine** | **NVIDIA NIM (Dynamic Router)** | OpenAI GPT-4o | Anthropic Claude 3.5 | OpenAI GPT-4o mini | Proprietary / Fine-tuned | Custom Search + LLM |
 | **Inference Model Type** | **Parallel Token Diffusion** | Autoregressive | Autoregressive | Autoregressive | Autoregressive | Autoregressive |
 | **Bare Acts Grounded** | **157+ Indian Acts** | Selected Acts | General Acts | Core Enactments | Commercial Acts | Case-law focused |
 | **Deterministic Citation Check** | **Yes (Regex + DB Grounding)** | Probabilistic | Probabilistic | None | Prompt-based | Heuristic |
@@ -292,7 +291,7 @@ LawBite is engineered against five technical dimensions with concrete, verifiabl
 | **Statutory Fidelity & Anti-Hallucination** | 30% | 157+ Bare Acts indexed; deterministic citation verifier; 97.8% citation precision; 100% adversarial trap resistance. | ✅ Verified |
 | **Indian Legal Domain Specialization** | 25% | Full BNS/BNSS/BSA transition engine, Gazette amendment diffs, and Article 20(1) non-retroactivity boundaries. | ✅ Verified |
 | **Workflow & Practice Completeness** | 20% | Unified Case Tracker (`/cases`), 8-stage matter lifecycle, and courtroom-ready dark UX. | ✅ Verified |
-| **AI Inference & System Architecture** | 15% | Non-autoregressive Mercury 2.5 dLLM diffusion (~100ms TTFT) with seamless NVIDIA NIM failover. | ✅ Verified |
+| **AI Inference & System Architecture** | 15% | NVIDIA NIM dynamic model discovery, latency ranking, and circuit-breaker failover. | ✅ Verified |
 | **Engineering Rigor & Verification** | 10% | 724 passing automated tests across 36 active test files (39 total files, 769 defined test cases, 0 failures), and continuous CI verification. | ✅ Verified |
 
 For the complete competitive audit and sources, see [`docs/COMPETITIVE_ANALYSIS.md`](docs/COMPETITIVE_ANALYSIS.md).
@@ -306,7 +305,7 @@ Deep-dive technical specifications and operational runbooks are maintained in th
 | Document | Description |
 | :--- | :--- |
 | 🏛️ [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) | Full system design, component boundaries, request lifecycles, and tech justifications |
-| ⚡ [`docs/AI_SYSTEM.md`](docs/AI_SYSTEM.md) | Mercury 2.5 diffusion model internals, reasoning effort tiers, and NVIDIA failover |
+| ⚡ [`docs/AI_SYSTEM.md`](docs/AI_SYSTEM.md) | NVIDIA NIM dynamic model discovery, reasoning effort tiers, and circuit-breaker failover |
 | 📚 [`docs/LEGAL_RESEARCH.md`](docs/LEGAL_RESEARCH.md) | 157+ Bare Acts, citation verifier algorithms, case law database, and IPC-to-BNS diffs |
 | 🗄️ [`docs/DATABASE.md`](docs/DATABASE.md) | Neon PostgreSQL schema, 15 tables, ER diagrams, Kysely queries, and indexing |
 | 🔒 [`docs/SECURITY.md`](docs/SECURITY.md) | Better Auth sessions, tenant isolation, CSRF/XSS mitigations, and security headers |
@@ -325,7 +324,7 @@ Deep-dive technical specifications and operational runbooks are maintained in th
 - **Node.js:** `>= 20.9.0` (enforced via `.nvmrc`)
 - **Package Manager:** `npm` (v10+)
 - **PostgreSQL Database:** Neon instance with `pgvector` enabled
-- **AI Credentials:** At least one API key (`INCEPTION_API_KEY` or `NVIDIA_API_KEY`)
+- **AI Credentials:** `NVIDIA_API_KEY`
 
 ### Quickstart
 
@@ -370,7 +369,7 @@ Deep-dive technical specifications and operational runbooks are maintained in th
 | `NEXT_PUBLIC_APP_URL` | **Yes** | Canonical web origin (`https://law-bite.vercel.app`) |
 | `GOOGLE_CLIENT_ID` / `_SECRET` | **Yes** | Google OAuth credentials for user authentication |
 | `GITHUB_CLIENT_ID` / `_SECRET` | **Yes** | GitHub OAuth credentials for user authentication |
-| `INCEPTION_API_KEY` | Recommended | Primary AI provider key for Mercury 2.5 dLLM |
+| `NVIDIA_API_KEY` | Required | AI provider key for NVIDIA NIM dynamic model router |
 | `NVIDIA_API_KEY` | Recommended | Automatic failover provider key for Llama 3.3 70B Instruct |
 | `TAVILY_API_KEY` | Optional | Live Indian legal web search integration |
 | `AWS_REGION` | Optional | AWS S3 region for bare acts bucket (default: `ap-south-1`) |

@@ -9,7 +9,7 @@ import ChatApp from "./_components/ChatApp";
 export const metadata: Metadata = {
   title: "AI Lawyer Chat — LawBite",
   description:
-    "Interactive legal research assistant powered by Inception Mercury 2.5 dLLM with deterministic 157+ Indian bare acts verification and Good-Law precedent status checking.",
+    "Interactive legal research assistant powered by NVIDIA NIM with dynamic model failover, deterministic 157+ Indian bare acts verification, and Good-Law precedent status checking.",
   keywords: [
     "Indian Legal Chat AI",
     "LawBite Chat",

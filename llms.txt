@@ -3,7 +3,7 @@
 > LawBite (https://law-bite.vercel.app | https://github.com/Pratyushhhx01/LawBite) is an open, production-grade legal research, litigation management, and statutory intelligence platform engineered specifically for Indian law, procedural codes, and court practice.
 
 ## System Overview & Purpose
-LawBite addresses the fundamental challenge of generative AI in Indian legal tech: probabilistic hallucinations, confusion between pre- and post-2024 criminal statutes (IPC vs BNS, CrPC vs BNSS, IEA vs BSA), and fragmented litigation tools. It combines low-latency non-autoregressive diffusion language modeling (Inception Mercury 2.5 dLLM) with automated failover (NVIDIA NIM), deterministic section retrieval across 157+ Indian bare acts, in-flight citation verification, and full matter lifecycle docketing.
+LawBite addresses the fundamental challenge of generative AI in Indian legal tech: probabilistic hallucinations, confusion between pre- and post-2024 criminal statutes (IPC vs BNS, CrPC vs BNSS, IEA vs BSA), and fragmented litigation tools. It combines NVIDIA NIM with dynamic model discovery and circuit-breaker failover, deterministic section retrieval across 157+ Indian bare acts, in-flight citation verification, and full matter lifecycle docketing.
 
 ## Key Capabilities & Modules
 1. **Bare Acts Retrieval & Citation Verifier:** Deterministic section-level lookup across 157+ Indian Central Acts with decoupled verification confirming provision existence before display.

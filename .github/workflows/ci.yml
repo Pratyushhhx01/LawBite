@@ -32,7 +32,7 @@ jobs:
       GITHUB_CLIENT_ID: ci-github-client-id
       GITHUB_CLIENT_SECRET: ci-github-client-secret
       TAVILY_API_KEY: ci-tavily-api-key
-      INCEPTION_API_KEY: ci-inception-api-key
+      NVIDIA_API_KEY: ci-nvidia-api-key
       NVIDIA_API_KEY: ci-nvidia-api-key
     steps:
       - name: Check out repository
@@ -84,7 +84,7 @@ jobs:
       GITHUB_CLIENT_ID: ci-github-client-id
       GITHUB_CLIENT_SECRET: ci-github-client-secret
       TAVILY_API_KEY: ci-tavily-api-key
-      INCEPTION_API_KEY: ci-inception-api-key
+      NVIDIA_API_KEY: ci-nvidia-api-key
       NVIDIA_API_KEY: ci-nvidia-api-key
       AWS_REGION: ap-south-1
       AWS_ACCESS_KEY_ID: ci-aws-access-key

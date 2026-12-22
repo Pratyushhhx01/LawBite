@@ -183,17 +183,17 @@ export default function TrustPage() {
                     Pillar 02 &mdash; AI Inference Architecture
                   </span>
                   <h3 className="mt-2 text-2xl font-semibold text-white sm:text-3xl">
-                    Low-Latency Diffusion Modeling with Automated Failover
+                    Dynamic Model Routing with Automated Failover
                   </h3>
                 </div>
                 <StatusBadge status="verified" label="High Availability" />
               </div>
 
               <p className="mt-4 max-w-3xl text-sm leading-relaxed text-white/60 sm:text-base">
-                LawBite utilizes Inception Labs Mercury 2.5 (a non-autoregressive diffusion
-                LLM) as its primary generation engine, generating tokens in parallel for
-                substantially reduced latency. If Inception experiences timeouts or rate limits,
-                the request fails over seamlessly to NVIDIA NIM without breaking user streams.
+                LawBite routes AI requests through NVIDIA NIM with a self-healing dynamic
+                model discovery and circuit-breaker layer. Active chat models are fetched and
+                ranked for low latency, while retired or degraded models automatically cool
+                down and fail over seamlessly without breaking user streams.
               </p>
 
               <div className="mt-6 grid gap-6 md:grid-cols-3">
@@ -207,7 +207,7 @@ export default function TrustPage() {
                 <div className="rounded-xl border border-white/5 bg-black/40 p-4">
                   <h4 className="text-sm font-semibold text-white">Zero-Downtime Failover</h4>
                   <p className="mt-2 text-xs leading-relaxed text-white/50">
-                    Automatic failover to NVIDIA NIM (Llama 3.3 70B / Nemotron) ensures high availability during upstream provider outages.
+                    Automatic failover across healthy NVIDIA NIM chat models ensures high availability during upstream retirements, rate limits, or outages.
                   </p>
                 </div>
 

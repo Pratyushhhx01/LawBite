@@ -36,7 +36,7 @@ export const metadata: Metadata = {
     template: "%s | LawBite",
   },
   description:
-    "Production-grade Indian Legal AI platform powered by Inception Mercury 2.5 dLLM. Features 157+ Indian Bare Acts, Case-Law Research with Good-Law verification, Legal Matter Management, Contract Risk Analyzer, and statutory transition mapping (IPC to BNS).",
+    "Production-grade Indian Legal AI platform powered by NVIDIA NIM with dynamic model failover. Features 157+ Indian Bare Acts, Case-Law Research with Good-Law verification, Legal Matter Management, Contract Risk Analyzer, and statutory transition mapping (IPC to BNS).",
   keywords: [
     "Indian Legal AI",
     "LawBite",
@@ -53,7 +53,7 @@ export const metadata: Metadata = {
     "Courtroom Prep",
     "Good-Law Precedent Checker",
     "Diffusion LLM",
-    "Mercury 2.5",
+    "NVIDIA NIM",
   ],
   authors: [{ name: "Pratyush", url: "https://github.com/Pratyushhhx01" }],
   creator: "Pratyush (Pratyushhhx01)",

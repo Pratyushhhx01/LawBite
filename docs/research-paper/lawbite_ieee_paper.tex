@@ -1,0 +1,281 @@
+\documentclass[conference]{IEEEtran}
+\IEEEoverridecommandlockouts
+
+\usepackage{cite}
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{graphicx}
+\usepackage{textcomp}
+\usepackage{xcolor}
+\usepackage{hyperref}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{microtype}
+\usepackage{tikz}
+\usetikzlibrary{shapes.geometric, arrows.meta, positioning}
+\emergencystretch=1.5em
+\setlength{\textfloatsep}{8pt plus 2pt minus 2pt}
+\setlength{\floatsep}{8pt plus 2pt minus 2pt}
+\setlength{\intextsep}{8pt plus 2pt minus 2pt}
+
+\begin{document}
+
+\title{LawBite: Building a Grounded, Self-Healing Full-Stack AI Platform for Indian Legal Research and Statutory Transition}
+
+\author{
+\IEEEauthorblockN{Pratyush Kumar}
+\IEEEauthorblockA{\textit{Independent Researcher} \\
+New Delhi, Delhi, India \\
+pratyushhhx01@gmail.com}
+}
+
+\maketitle
+
+\begin{abstract}
+General-purpose Large Language Models (LLMs) often break down when applied to real legal work. They invent section numbers, quote repealed laws, and sit outside the day-to-day tools that students, litigants, and practitioners actually need. In India, these gaps became even more visible after the July 2024 transition from the Indian Penal Code (IPC) to the Bharatiya Nyaya Sanhita (BNS), alongside the sheer scale of 157+ central bare acts. This paper describes \textbf{LawBite}, an independent full-stack web platform built with Next.js 16, React 19, TypeScript 5, Neon Serverless PostgreSQL (Kysely ORM), Better Auth, AWS S3, Tavily search, and NVIDIA NIM. Rather than treating legal AI as a single chat box, LawBite integrates grounded multi-mode chat, deterministic citation and Good-Law verification, a self-healing NVIDIA NIM model router that handles deprecations and latency spikes automatically, case/matter workspaces with document parsing, standalone CNR court tracking, hybrid AI + regex contract risk analysis, IPC-to-BNS mapping, amendment tracking, plain-language courtroom preparation, drafting, legal calculators, export, and sharing workflows across 34 API routes. For each feature, this paper documents how it works, its practical benefits, and its current limitations, alongside verified unit-test results for the failover router and a reproducible evaluation protocol. LawBite is intended purely for research and education and does not provide legal advice.
+\end{abstract}
+
+\begin{IEEEkeywords}
+Legal AI, Indian Law, Retrieval-Augmented Generation, Citation Verification, Good-Law Checking, Dynamic Model Routing, Circuit Breaker, Contract Risk Analysis, IPC to BNS Transition.
+\end{IEEEkeywords}
+
+\section{Introduction}
+Navigating Indian law usually means moving between the Constitution, more than 157 central bare acts, amendments, and court decisions spread across multiple portals. General-purpose AI chatbots make this look simple on the surface, but in practice they introduce errors that matter in legal contexts.
+
+\subsection{Problem Statement}
+While building LawBite, three recurring problems stood out:
+\begin{enumerate}
+    \item \textbf{Hallucinated and Outdated Citations:} Standard LLMs regularly invent section numbers or default to older criminal codes (IPC 1860, CrPC 1973, Indian Evidence Act 1872) even after BNS, BNSS, and BSA 2023 came into force.
+    \item \textbf{Disconnected Workflows:} A plain chat window does not help a user organize a matter, upload a PDF or DOCX contract, track a case by CNR number, calculate limitation dates, or draft a hearing checklist.
+    \item \textbf{Fragile Inference Providers:} Hosted AI catalogs change quickly. Models get retired with HTTP 404/410 errors, rate limits trigger HTTP 429 failures, and newly released models can vary wildly in time-to-first-token (TTFT). Hardcoding a single model ID creates an ongoing maintenance burden.
+\end{enumerate}
+
+\subsection{Research Gap}
+Most academic legal NLP work focuses on narrow, isolated tasks such as statute prediction or judgment summarization, usually assuming a fixed LLM endpoint that stays online indefinitely. On the other hand, commercial legal-tech suites are closed-source, priced for large firms, and rarely built around India's recent IPC-to-BNS statutory shift together with plain-language guidance. There is room for a practical, transparent architecture that pairs Indian statutory grounding and full case workflows with a router that recovers on its own when inference models disappear or slow down.
+
+\subsection{Key Contributions}
+\begin{enumerate}
+    \item A unified 34-route full-stack architecture connecting legal Q\&A, matter management, drafting, calculators, and eCourts CNR tracking.
+    \item A hybrid grounding pipeline over 157+ AWS S3 bare acts and live Tavily web search, backed by deterministic citation and Good-Law verification.
+    \item A self-healing NVIDIA NIM dynamic router (\texttt{lib/nvidia-models.ts}) combining cached model discovery, non-chat filtering, lightweight latency ranking, and an exponential circuit breaker.
+    \item A hybrid AI + regular-expression contract risk analyzer designed to catch clear clause-level risks deterministically before invoking the LLM.
+    \item Accessible statutory transition tools covering IPC-to-BNS mapping, amendment tracking, and plain-language courtroom preparation.
+\end{enumerate}
+
+\section{Related Work}
+Retrieval-Augmented Generation (RAG) reduces unsupported claims by supplying retrieved source text to the model at inference time \cite{lewis2020rag}. Domain-specific encoders like Legal-BERT showed that legal language behaves differently enough from general web text to warrant specialized pipelines \cite{chalkidis2020legalbert}. Separately, distributed-systems literature has long used circuit breakers \cite{nygard2018release} to stop failing downstream dependencies from stalling user requests. LawBite applies these established ideas together in one working Indian legal platform.
+
+\section{System Architecture}
+LawBite is structured as a single-package \textbf{Next.js 16 (App Router)} application using \textbf{React 19}, \textbf{TypeScript 5} (strict mode), and \textbf{Tailwind CSS 4}. Structured records live in \textbf{Neon Serverless PostgreSQL} through \textbf{Kysely ORM}, while authentication uses \textbf{Better Auth} with OAuth sign-in. Bare acts and user-uploaded case documents are stored in \textbf{AWS S3}. Live web augmentation runs through \textbf{Tavily}, and inference runs through \textbf{NVIDIA NIM}'s OpenAI-compatible API.
+
+Table~\ref{tab:features} summarizes all twelve core modules in the current LawBite codebase, formatted to fit cleanly within the page margins. Fig.~\ref{fig:arch} illustrates the end-to-end request flow from authenticated client access to grounded SSE streaming.
+
+\begin{figure*}[t]
+\centering
+\begin{tikzpicture}[
+  node distance=0.6cm and 1.0cm,
+  box/.style={rectangle, rounded corners=3pt, draw=black, fill=gray!10, text width=2.4cm, align=center, minimum height=0.9cm, font=\scriptsize},
+  core/.style={rectangle, rounded corners=3pt, draw=black, fill=blue!8, text width=2.5cm, align=center, minimum height=0.9cm, font=\scriptsize\bfseries},
+  arr/.style={-{Stealth[length=2mm]}, thick}
+]
+  \node[box] (user) {Client Browser\\(Next.js 16 / React 19)};
+  \node[box, right=of user] (auth) {Auth \& Guardrails\\(Better Auth + Filters)};
+  \node[core, right=of auth] (rag) {Hybrid Grounding\\(S3 157+ Acts + Tavily)};
+  \node[core, right=of rag] (router) {NVIDIA NIM Router\\(Discovery + Breaker)};
+  \node[box, right=of router] (verify) {Verification\\(Citations + Good-Law)};
+
+  \node[box, below=of auth] (db) {Neon PostgreSQL\\(Kysely ORM)};
+  \node[box, below=of rag] (docs) {Matter Docs \&\\Contract Risk (AI+Regex)};
+  \node[box, below=of router] (tools) {IPC--BNS, Prep,\\Drafts \& Calculators};
+
+  \draw[arr] (user) -- (auth);
+  \draw[arr] (auth) -- (rag);
+  \draw[arr] (rag) -- (router);
+  \draw[arr] (router) -- (verify);
+  \draw[arr] (auth) -- (db);
+  \draw[arr] (rag) -- (docs);
+  \draw[arr] (router) -- (tools);
+\end{tikzpicture}
+\caption{End-to-end LawBite system architecture connecting authenticated web clients, deterministic scope guardrails, hybrid Indian statutory RAG, self-healing NVIDIA NIM model routing, and post-generation citation verification.}
+\label{fig:arch}
+\end{figure*}
+
+\begin{table*}[t]
+\caption{Overview of LawBite End-to-End Platform Modules}
+\centering
+\footnotesize
+\setlength{\tabcolsep}{5pt}
+\begin{tabular}{@{}p{0.20\textwidth}p{0.44\textwidth}p{0.31\textwidth}@{}}
+\toprule
+\textbf{Module} & \textbf{Key Capabilities} & \textbf{Primary Implementation} \\
+\midrule
+Multi-Mode Legal Chat & Default, Analysis, Talk-to-AI, and Grill modes; SSE streaming; auto-titles; scope guardrails & \texttt{app/api/chat/route.ts}, \texttt{lib/chat-prompts.ts} \\
+Bare Acts Knowledge Base & Structured retrieval across 157+ Indian central acts stored in AWS S3 & \texttt{lib/s3.ts}, \texttt{lib/act-map.ts} \\
+Real-Time Web Search & Query classifier triggering Tavily search for recent rulings and legal news & \texttt{lib/chat-filters.ts}, Tavily API \\
+Citation \& Good-Law Checks & Post-generation citation verification and precedent status checks & \texttt{lib/citation-verifier.ts}, \texttt{lib/good-law.ts} \\
+Dynamic Model Router & Cached NVIDIA \texttt{/v1/models} fetcher, fast filter, circuit breaker & \texttt{lib/nvidia-models.ts}, \texttt{lib/ai-providers.ts} \\
+Case / Matter Workspaces & Matter lifecycle, document uploads, saved reports, reminders & \texttt{app/api/matters/*}, \texttt{lib/matter-service.ts} \\
+Standalone CNR Tracker & Guided eCourts tracking by CNR number without creating a matter & \texttt{lib/cnr.ts}, \texttt{app/cases/} \\
+Contract Risk \& Diff & Hybrid AI + regex risk scoring and side-by-side comparison & \texttt{lib/contract-analyzer.ts}, \texttt{lib/doc-comparison.ts} \\
+IPC--BNS \& Amendments & Criminal-code section mapping and statutory amendment tracking & \texttt{lib/ipc-bns-compare.ts}, \texttt{lib/amendment-tracker.ts} \\
+Courtroom Prep & Plain-language hearing preparation and checklists & \texttt{lib/courtroom-prep.ts} \\
+Drafting, Export \& Share & Legal drafts, PDF/DOCX export, read-only share links & \texttt{lib/draft-document.ts}, \texttt{lib/export.ts}, \texttt{lib/shares.ts} \\
+Calculators \& Admin & Interest/limitation calculators, profile, feedback, admin tools & \texttt{app/(info)/calculators/*}, \texttt{app/api/admin/route.ts} \\
+\bottomrule
+\end{tabular}
+\label{tab:features}
+\end{table*}
+
+\section{Comprehensive Feature Analysis}
+\begingroup
+\sloppy
+\raggedright
+This section describes every major LawBite feature in detail: how it works internally, the benefits it provides, and its current limitations.
+
+\subsection{Multi-Mode Legal AI Chat and Scope Guardrails}
+\textbf{How it works:} The chat endpoint (\texttt{app/api/chat/route.ts}) enforces server-side authentication and runs deterministic filters (\texttt{lib/chat-filters.ts}) before any LLM call. These filters block non-legal topics, foreign-jurisdiction-only questions, and prompt-injection or model-probing attempts while preserving Indian legal acronyms (IPC, BNS, CrPC, BNSS, BSA, CPC). Responses are streamed over Server-Sent Events (SSE) with automatic conversation titles, and prompts are routed into distinct user-facing modes via \texttt{lib/chat-prompts.ts}:
+\begin{itemize}
+    \item \textbf{Default Chat:} Concise, direct legal answers (typically 2 lines) with relevant statutory grounding for fast day-to-day queries.
+    \item \textbf{Talk to AI:} Short, conversational voice/text-friendly replies (typically 2 lines) designed for rapid back-and-forth clarification.
+    \item \textbf{Deep Analysis:} Structured, detailed legal breakdowns (typically 10--12 lines) covering applicable provisions, exceptions, remedies, and procedural steps.
+    \item \textbf{Grill Mode:} Structured Socratic interrogation that asks targeted, challenging follow-up questions to stress-test the user's legal reasoning and surface weaknesses before a hearing or exam.
+    \item \textbf{Document Drafter:} Scoped specifically to Indian legal drafting (notices, agreements, petitions, complaints, affidavits), guarded by deterministic scope checks (\texttt{isDocumentDraftingQuery}) and guided clarifying questions.
+    \item \textbf{Document Reviewer:} Analyzes uploaded PDFs and scanned document images using text extraction and vision models to highlight clauses, risks, and missing terms.
+\end{itemize}
+
+\textbf{Benefits:} Prevents wasted API calls on off-topic prompts, gives users the exact depth they need (from a 2-line quick reply in \textit{Talk to AI} to a full breakdown in \textit{Deep Analysis} or cross-examination in \textit{Grill Mode}), and delivers low perceived latency through streaming.
+
+\textbf{Limitations:} Keyword- and regex-based scope filtering can occasionally produce false positives on edge-case interdisciplinary questions that reference law indirectly.
+
+\subsection{157+ Indian Bare Acts Knowledge Base (AWS S3)}
+\textbf{How it works:} Central Indian bare acts are indexed and stored in AWS S3 as structured files mapped through \texttt{lib/act-map.ts} and retrieved by \texttt{lib/s3.ts}. When a query references an act or section, the relevant statutory text is injected directly into the model prompt as grounding context.
+
+\textbf{Benefits:} Anchors answers to actual statutory language instead of relying solely on parametric model memory, reducing invented sections and misquoted penalties.
+
+\textbf{Limitations:} Coverage focuses primarily on central bare acts; state-specific amendments, local municipal rules, and newly notified gazette updates may not be present until indexed.
+
+\subsection{Real-Time Web Search Augmentation (Tavily)}
+\textbf{How it works:} A lightweight query classifier (\texttt{classifyQuery} in \texttt{lib/chat-filters.ts}) detects time-sensitive keywords, recent years, and current constitutional offices (e.g., Chief Justice, Prime Minister). When triggered, Tavily fetches live web results to supplement the static S3 corpus.
+
+\textbf{Benefits:} Keeps answers relevant for recent Supreme Court/High Court developments and current officeholders that postdate a model's training cutoff.
+
+\textbf{Limitations:} Introduces an external network dependency and rate limits; search quality depends on the authority of publicly indexed legal web pages.
+
+\subsection{Deterministic Citation Verification and Good-Law Checking}
+\textbf{How it works:} After generation, LawBite runs \texttt{lib/citation-verifier.ts}, \texttt{lib/response-citations.ts}, and \texttt{lib/good-law.ts} to inspect statutory and case-law references extracted from responses and check whether cited precedents remain valid authority.
+
+\textbf{Benefits:} Adds a deterministic verification layer on top of probabilistic LLM output, helping users spot unsupported citations faster than reading raw prose alone.
+
+\textbf{Limitations:} Cannot replace an exhaustive commercial citator or manual verification against official Supreme Court/High Court reporters in high-stakes litigation.
+
+\subsection{Self-Healing NVIDIA NIM Dynamic Model Router}
+\textbf{How it works:} Implemented in \texttt{lib/nvidia-models.ts} and \texttt{lib/ai-providers.ts}, the router removes hardcoded single-model dependency through four steps: (1) fetching active model IDs from \texttt{GET /v1/models} with a 5-second timeout and 6-hour in-memory cache; (2) filtering out non-chat models (embeddings, rerankers, vision, OCR, audio, guards, image diffusion); (3) heuristically ranking lightweight, fast instruct models (7B--30B, \textit{lightning}, \textit{flash}, \textit{mini}) ahead of large slow models (405B), adjusted by observed exponential moving average (EMA) latency; and (4) applying a circuit breaker that puts retired models (HTTP 404/410) on a 24-hour cooldown and transient failures (HTTP 429, 5xx, timeouts) on 10-, 30-, and 60-minute cooldowns.
+
+\textbf{Benefits:} Eliminates repetitive manual maintenance when NVIDIA retires or throttles models, prioritizes fast responses, and guarantees a non-empty fallback chain by selecting earliest-expiring models if all candidates are cooled down simultaneously.
+
+\textbf{Limitations:} Circuit-breaker state is stored in process memory, so multi-instance serverless deployments do not share health metrics unless moved to PostgreSQL or Redis. Newly discovered models can also vary in instruction-following quality compared to curated ones. Fig.~\ref{fig:router} depicts the automated failover and cooldown lifecycle.
+
+\begin{figure}[!ht]
+\centering
+\begin{tikzpicture}[
+  node distance=0.38cm,
+  stepbox/.style={rectangle, rounded corners=2pt, draw=black, fill=gray!8, text width=5.6cm, align=center, minimum height=0.6cm, font=\scriptsize},
+  arr/.style={-{Stealth[length=1.8mm]}, semithick}
+]
+  \node[stepbox] (fetch) {1. Cached Discovery: \texttt{GET /v1/models} (6h TTL, 5s timeout)};
+  \node[stepbox, below=of fetch] (filter) {2. Filter Non-Chat Models (embed, rerank, vision, OCR, guard)};
+  \node[stepbox, below=of filter] (rank) {3. Rank Lightweight Fast Models (size + EMA latency)};
+  \node[stepbox, below=of rank] (try) {4. Try Next Healthy Candidate (skip cooled-down IDs)};
+  \node[stepbox, fill=green!10, below=of try] (ok) {HTTP 200: Reset \texttt{failCount}, update EMA latency};
+  \node[stepbox, fill=orange!12, below=of ok] (fail) {HTTP 404/410 $\rightarrow$ 24h cooldown; 429/5xx $\rightarrow$ 10/30/60m};
+
+  \draw[arr] (fetch) -- (filter);
+  \draw[arr] (filter) -- (rank);
+  \draw[arr] (rank) -- (try);
+  \draw[arr] (try) -- (ok);
+  \draw[arr] (ok.east) -- ++(0.35,0) |- (fail.east);
+  \draw[arr] (fail.west) -- ++(-0.35,0) |- (try.west);
+\end{tikzpicture}
+\caption{Self-healing NVIDIA NIM dynamic discovery and circuit-breaker flow.}
+\label{fig:router}
+\end{figure}
+
+\subsection{Case / Matter Workspaces and Document Parsing}
+\textbf{How it works:} Authenticated users can create and manage matters (\texttt{app/api/matters/*}, \texttt{lib/matter-service.ts}), attach PDF/DOCX documents parsed via \texttt{pdf-parse}, \texttt{pdfjs-dist}, and \texttt{mammoth}, save analysis reports, and track reminders.
+
+\textbf{Benefits:} Keeps research, documents, and deadlines organized per case rather than scattered across unrelated chat threads.
+
+\textbf{Limitations:} Scanned, low-resolution, or heavily handwritten PDFs can degrade text-extraction accuracy unless processed through vision models.
+
+\subsection{Standalone CNR-Based Court Tracker}
+\textbf{How it works:} Using \texttt{lib/cnr.ts} and the dedicated \texttt{app/cases/} interface, users can follow the guided eCourts tracking flow using a Case Number Record (CNR) without first creating a full matter workspace.
+
+\textbf{Benefits:} Lowers friction for litigants and students who only need to check official case status quickly.
+
+\textbf{Limitations:} Relies on users accessing the official eCourts portal for authoritative live filings rather than scraping protected government endpoints directly.
+
+\subsection{Hybrid AI + Regex Contract Risk Analysis and Comparison}
+\textbf{How it works:} Contract analysis (\texttt{lib/contract-analyzer.ts}) combines two layers: deterministic regular expressions first flag explicit risk patterns (e.g., uncapped indemnity, unilateral termination, broad non-compete clauses), and the LLM then evaluates contextual severity, ambiguity, and enforceability under Indian law. Side-by-side comparison is provided by \texttt{lib/doc-comparison.ts}.
+
+\textbf{Benefits:} Catches predictable red flags reliably even if an LLM overlooks them, while still explaining nuanced clause interactions in plain English.
+
+\textbf{Limitations:} Regex rules can miss cleverly disguised obligations, and AI risk scores are advisory aids rather than formal legal sign-off.
+
+\subsection{IPC-to-BNS Mapping and Amendment Tracker}
+\textbf{How it works:} Dedicated modules (\texttt{lib/ipc-bns-compare.ts} and \texttt{lib/amendment-tracker.ts}) map legacy criminal-code provisions (IPC 1860) to their Bharatiya Nyaya Sanhita (BNS 2023) equivalents and surface statutory amendment summaries.
+
+\textbf{Benefits:} Directly addresses India's 2024 criminal-law transition, helping users avoid citing superseded sections.
+
+\textbf{Limitations:} Complex transitional savings clauses and case-specific applicability still require judicial interpretation and advocate review.
+
+\subsection{Plain-Language Courtroom Preparation}
+\textbf{How it works:} Rewritten for readability (\texttt{lib/courtroom-prep.ts}), this module turns legal preparation into structured, plain-language hearing checklists, argument outlines, and anticipated questions.
+
+\textbf{Benefits:} Makes procedural preparation approachable for first-time litigants, law students, and junior counsel.
+
+\textbf{Limitations:} General guidance cannot substitute for jurisdiction-specific courtroom practice or senior counsel strategy.
+
+\subsection{Legal Drafting, PDF/DOCX Export, and Read-Only Sharing}
+\textbf{How it works:} Drafting helpers (\texttt{lib/draft-document.ts}), exporters (\texttt{lib/export.ts} using \texttt{jspdf} and \texttt{docx}), and sharing routes (\texttt{lib/shares.ts}) allow users to generate structured drafts, download portable files, and create read-only shareable links.
+
+\textbf{Benefits:} Saves formatting time and simplifies collaboration between students, clients, and colleagues.
+
+\textbf{Limitations:} Generated drafts are starting templates that must be reviewed, stamped, notarized, and tailored to local rules before filing.
+
+\subsection{Legal Calculators, Profile, Feedback, and Admin Tools}
+\textbf{How it works:} Dedicated routes under \texttt{app/(info)/calculators/*} provide interest and limitation-period calculators, while \texttt{app/api/user/profile}, \texttt{app/api/feedback}, and \texttt{app/api/admin/route.ts} handle account preferences, user feedback, and role-checked administration.
+
+\textbf{Benefits:} Reduces arithmetic and deadline-calculation mistakes and gives maintainers visibility into platform feedback.
+
+\textbf{Limitations:} Limitation calculations depend on accurate user inputs regarding cause-of-action dates and statutory condonation rules.
+\endgroup
+
+\section{Evaluation and Verification}
+To keep the reported findings accurate and verifiable, this paper separates completed automated verification from planned live legal-accuracy benchmarking.
+
+\subsection{Verified Software Reliability Results}
+The dynamic NVIDIA NIM discovery and circuit-breaker router is verified via Vitest in \texttt{tests/nvidia-models.test.ts}. All \textbf{10/10} automated tests pass, covering:
+\begin{itemize}
+    \item NVIDIA-only provider registration (no deprecated static providers).
+    \item Retryable classification of HTTP 404/410 (retired), 429, and 5xx statuses.
+    \item Non-chat exclusion (\texttt{embed}, \texttt{rerank}, \texttt{vision}, \texttt{vl}, \texttt{whisper}, \texttt{flux}, \texttt{guard}).
+    \item Lightweight latency ranking ahead of heavy 405B models.
+    \item 6-hour caching and graceful degradation when \texttt{/v1/models} fails.
+    \item 24-hour retired cooldowns, progressive transient cooldowns, EMA latency reset on success, and last-resort ordering when all candidates are cooled down.
+\end{itemize}
+
+\subsection{Planned Live Legal Grounding Benchmark Protocol}
+Future live evaluation will test 30--50 Indian legal queries spanning Constitutional Law, IPC--BNS transitions, Contract Law, Consumer Protection, and recent court developments across three configurations: (1) ungrounded baseline LLM, (2) S3 Bare Acts RAG only, and (3) full LawBite (S3 + Tavily + citation verification). Measured metrics will include citation accuracy, average TTFT (seconds), and failover recovery rate.
+
+\section{Limitations and Legal Disclaimer}
+LawBite is strictly an educational and legal-research platform and \textbf{does not constitute legal advice}. Anyone involved in a real legal dispute should consult an advocate enrolled with a State Bar Council in India. Across the platform as a whole, key system-level limitations include: (i) in-memory circuit-breaker state scoped to a single server instance; (ii) dependence on third-party APIs (NVIDIA NIM, Tavily) and cloud storage (AWS S3); and (iii) the need for qualified legal reviewers to validate live benchmark outputs before any high-stakes reliance.
+
+\section{Conclusion and Future Work}
+LawBite demonstrates how grounded statutory RAG, deterministic citation and Good-Law verification, hybrid AI + regex contract analysis, IPC-to-BNS transition tools, plain-language courtroom preparation, and a self-healing NVIDIA NIM model router can operate together inside a single 34-route web platform. Future work includes executing the planned 30--50 query live benchmark with human legal reviewers, persisting circuit-breaker health state in PostgreSQL, and expanding regional Indian-language support.
+
+\begin{thebibliography}{00}
+\bibitem{lewis2020rag} P. Lewis et al., ``Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks,'' in \textit{Advances in Neural Information Processing Systems (NeurIPS)}, vol. 33, 2020, pp. 9459--9474.
+\bibitem{chalkidis2020legalbert} I. Chalkidis, M. Fergadiotis, P. Malakasiotis, N. Aletras, and I. Androutsopoulos, ``LEGAL-BERT: The Muppets straight out of Law School,'' in \textit{Findings of EMNLP}, 2020, pp. 2898--2904.
+\bibitem{nygard2018release} M. T. Nygard, \textit{Release It!: Design and Deploy Production-Ready Software}, 2nd ed. Pragmatic Bookshelf, 2018.
+\end{thebibliography}
+
+\end{document}

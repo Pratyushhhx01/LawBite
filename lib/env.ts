@@ -8,10 +8,9 @@ const requiredEnvVars = [
   "GITHUB_CLIENT_SECRET",
 ];
 
-// AI providers. Inception Labs (Mercury) is the default; NVIDIA is the
-// automatic fallback. At least one must be present — the chat route rejects a
-// request only when neither key is configured.
-const aiProviderEnvVars = ["INCEPTION_API_KEY", "NVIDIA_API_KEY"];
+// AI provider: NVIDIA NIM with dynamic model discovery and circuit-breaker
+// failover across active chat models.
+const aiProviderEnvVars = ["NVIDIA_API_KEY"];
 
 const optionalEnvVars = [
   "TAVILY_API_KEY",

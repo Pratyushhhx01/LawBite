@@ -15,7 +15,7 @@ An AI legal assistant for Indian law. Users ask questions in plain language and 
 | Auth           | Better Auth (Google + GitHub OAuth, Kysely adapter)         |
 | Database       | PostgreSQL on Neon (Kysely type-safe queries)               |
 | Knowledge base | AWS S3 (bare acts as structured JSON + full text)           |
-| AI             | Inception Labs Mercury 2.5 (default), NVIDIA NIM (fallback) |
+| AI             | NVIDIA NIM (dynamic model discovery + circuit-breaker failover) |
 | Web search     | Tavily (real-time augmentation)                             |
 | File upload    | pdf-parse for PDFs, image passthrough for review            |
 | Testing        | Vitest                                                      |
@@ -27,7 +27,7 @@ UI (landing + chat) ─► /api/chat (SSE streaming)
                          ├─ classify query (S3 KB vs web search)
                          ├─ retrieve context from S3 bare acts
                          ├─ Tavily web search (if needed)
-                         └─ Inception Mercury 2.5 (NVIDIA fallback) → streamed tokens
+                         └─ NVIDIA NIM (dynamic router + failover) → streamed tokens
 Auth (Better Auth) ─► Postgres on Neon (Kysely)
 ```
 
@@ -36,7 +36,7 @@ Auth (Better Auth) ─► Postgres on Neon (Kysely)
 1. **Login** — Better Auth with Google/GitHub OAuth, session checked server-side. Chat and all APIs require sign-in (anonymous chat/API calls get 401 or a redirect to `/signin`, preserving the deep link for post-login return).
 2. **Ask** — user sends a message from the chat UI. Clicking a linked conversation in a case or matter opens that exact chat in a case-scoped view whose side panel lists only that case's chats.
 3. **Classify + retrieve** — `/api/chat` decides whether the answer needs act text (S3) or live info (Tavily), then builds the prompt with real section text.
-4. **Generate + stream** — Inception Mercury 2.5 responds (NVIDIA NIM is the automatic fallback); tokens stream to the client over SSE.
+4. **Generate + stream** — NVIDIA NIM responds via the dynamic model router and circuit breaker; tokens stream to the client over SSE.
 5. **Persist** — conversation history in localStorage, grouped by day, with share + saved-cases features. Saved reports open in-place from the matter workspace, and CNRs saved for Track in Court persist per device with re-check reminders.
 
 ## Chat modes
