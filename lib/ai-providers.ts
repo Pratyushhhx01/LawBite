@@ -111,17 +111,17 @@ export type ModelInfo = {
 /** Curated baseline catalogue, ordered by measured speed and quality. */
 export const MODELS: ModelInfo[] = [
   {
-    id: "nvidia:nvidia/nemotron-3-super-120b-a12b",
+    id: "nvidia:poolside/laguna-xs-2.1",
     provider: "nvidia",
-    apiModel: "nvidia/nemotron-3-super-120b-a12b",
-    label: "Nemotron 3 Super 120B (NVIDIA)",
-    shortLabel: "Nemotron Super 120B",
+    apiModel: "poolside/laguna-xs-2.1",
+    label: "Laguna XS 2.1 (NVIDIA)",
+    shortLabel: "Laguna XS 2.1",
     description:
-      "NVIDIA NIM large model. Primary curated model with strong reasoning and fast TTFT.",
+      "Fastest verified direct-response NVIDIA NIM model. Primary default model.",
     contextLength: 128_000,
     maxOutput: 16_384,
     vision: false,
-    reasoning: true,
+    reasoning: false,
     isDefault: true,
   },
   {
@@ -137,6 +137,19 @@ export const MODELS: ModelInfo[] = [
     vision: false,
     reasoning: true,
     isFallback: true,
+  },
+  {
+    id: "nvidia:nvidia/nemotron-3-super-120b-a12b",
+    provider: "nvidia",
+    apiModel: "nvidia/nemotron-3-super-120b-a12b",
+    label: "Nemotron 3 Super 120B (NVIDIA)",
+    shortLabel: "Nemotron Super 120B",
+    description:
+      "NVIDIA NIM large model with strong reasoning.",
+    contextLength: 128_000,
+    maxOutput: 16_384,
+    vision: false,
+    reasoning: true,
   },
   {
     id: "nvidia:meta/muse-glimmer-30b",
