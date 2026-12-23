@@ -314,6 +314,7 @@ Deep-dive technical specifications and operational runbooks are maintained in th
 | 🛡️ [`docs/PRIVACY.md`](docs/PRIVACY.md) | Zero third-party model training, transient file handling, and legal disclaimer terms |
 | 📈 [`docs/BENCHMARK_REPORT.md`](docs/BENCHMARK_REPORT.md) | Empirical evaluation on 50 legal QA questions, accuracy metrics, and reproduction guide |
 | ⚖️ [`docs/COMPETITIVE_ANALYSIS.md`](docs/COMPETITIVE_ANALYSIS.md) | Rigorous comparative analysis against 6 existing Indian legal tech platforms |
+| 📄 [`docs/research-paper/LawBite.pdf`](docs/research-paper/LawBite.pdf) | Finalized IEEE research paper on LawBite |
 
 ---
 
@@ -439,6 +440,8 @@ We welcome community contributions, statutory corpus enhancements, and benchmark
 ---
 
 ## 📖 Academic Citation
+
+Read the finalized research paper: [`docs/research-paper/LawBite.pdf`](docs/research-paper/LawBite.pdf)
 
 If you use LawBite in your legal-tech research, benchmarking studies, or academic publications, please cite it using [`CITATION.cff`](CITATION.cff) or the following BibTeX entry:
 
